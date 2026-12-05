@@ -9,5 +9,6 @@ export * from './academic.js';
 export * from './favorites.js';
 export * from './legal.js';
 export * from './notifications.js';
+export * from './resources.js';
 export * from './verification.js';
 //# sourceMappingURL=index.js.map
