@@ -1,4 +1,4 @@
-import { type HttpClient, type Query } from './transport/index';
+import { type HttpClient, type Query } from './transport/index.js';
 export declare const dimensions: readonly ["recommendation", "quality", "difficulty", "workload", "grading"];
 export type RatingDimension = (typeof dimensions)[number];
 export type DirectoryKind = 'course' | 'teacher';

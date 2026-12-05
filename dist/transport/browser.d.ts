@@ -1,4 +1,4 @@
-import { type Transport } from './index';
+import { type Transport } from './index.js';
 export declare function readCsrfToken(cookieSource?: string): string | undefined;
 /**
  * Same-origin browser transport for cookie-backed application sessions.

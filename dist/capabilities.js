@@ -1,4 +1,4 @@
-import { ApiError } from './errors';
+import { ApiError } from './errors.js';
 const lifecycle = new Set(['disabled', 'starting', 'ready', 'stopping', 'stopped', 'failed']);
 const health = new Set(['available', 'disabled', 'unavailable']);
 const record = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);

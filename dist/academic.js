@@ -1,6 +1,6 @@
-import { ApiError } from './errors';
-import { decodeReviewResponse, textEncodingHeader, textEncodingVersion } from './text-encoding';
-import { segment } from './transport/index';
+import { ApiError } from './errors.js';
+import { decodeReviewResponse, textEncodingHeader, textEncodingVersion } from './text-encoding.js';
+import { segment } from './transport/index.js';
 export const dimensions = ['recommendation', 'quality', 'difficulty', 'workload', 'grading'];
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.length > 0;

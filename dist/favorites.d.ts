@@ -1,4 +1,4 @@
-import { type HttpClient } from './transport/index';
+import { type HttpClient } from './transport/index.js';
 export type FavoriteKind = 'course' | 'teacher' | 'resource' | 'review';
 export type FavoriteSort = 'newest' | 'name';
 export interface Folder {

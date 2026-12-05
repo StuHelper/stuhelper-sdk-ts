@@ -1,5 +1,5 @@
-import { ApiError } from './errors';
-import { segment } from './transport/index';
+import { ApiError } from './errors.js';
+import { segment } from './transport/index.js';
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v) => typeof v === 'string' && v.length > 0;
 function parseFolder(v) {

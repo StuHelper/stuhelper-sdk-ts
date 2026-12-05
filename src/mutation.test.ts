@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError } from './errors'
-import { Mutation, setIdGenerator, snapshot } from './mutation'
-import { pruneOpenApiSchemas, schemaOf } from './schema'
+import { ApiError } from './errors.js'
+import { Mutation, setIdGenerator, snapshot } from './mutation.js'
+import { pruneOpenApiSchemas, schemaOf } from './schema.js'
 
 describe('Mutation & Schema utilities', () => {
   it('reuses original body and idempotency key after an uncertain failure', async () => {

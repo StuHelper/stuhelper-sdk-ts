@@ -1,4 +1,4 @@
-import { ApiError } from './errors'
+import { ApiError } from './errors.js'
 
 type Schema = Record<string, unknown>
 export type SchemaSet = Record<string, unknown>

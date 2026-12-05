@@ -1,6 +1,6 @@
-import { ApiError } from './errors'
-import { decodeReviewResponse, textEncodingHeader, textEncodingVersion } from './text-encoding'
-import { segment, type HttpClient, type Query } from './transport/index'
+import { ApiError } from './errors.js'
+import { decodeReviewResponse, textEncodingHeader, textEncodingVersion } from './text-encoding.js'
+import { segment, type HttpClient, type Query } from './transport/index.js'
 
 export const dimensions = ['recommendation', 'quality', 'difficulty', 'workload', 'grading'] as const
 export type RatingDimension = (typeof dimensions)[number]

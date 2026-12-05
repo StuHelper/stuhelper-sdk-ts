@@ -1,4 +1,4 @@
-import { type HttpClient } from './transport/index';
+import { type HttpClient } from './transport/index.js';
 export interface MaskedIdentity {
     document_type: string;
     name: string;

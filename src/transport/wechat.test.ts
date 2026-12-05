@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ApiError } from '../errors'
-import { HttpClient } from './index'
-import { createWechatTransport, type WechatRequestOptions } from './wechat'
+import { ApiError } from '../errors.js'
+import { HttpClient } from './index.js'
+import { createWechatTransport, type WechatRequestOptions } from './wechat.js'
 
 describe('WechatTransport', () => {
   it('injects Bearer token, strips Cookie/CSRF, and parses JSON responses', async () => {

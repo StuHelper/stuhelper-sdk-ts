@@ -1,4 +1,4 @@
-import { ApiError, isUncertain } from './errors';
+import { ApiError, isUncertain } from './errors.js';
 function defaultUuid() {
     const gCrypto = globalThis.crypto;
     if (gCrypto && typeof gCrypto.randomUUID === 'function') {

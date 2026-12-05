@@ -1,4 +1,4 @@
-import { ApiError, isUncertain } from './errors'
+import { ApiError, isUncertain } from './errors.js'
 
 export type IdGenerator = () => string
 

@@ -1,4 +1,4 @@
-import type { HttpClient } from './transport/index';
+import type { HttpClient } from './transport/index.js';
 export type SessionState = 'loading' | 'guest' | 'consent' | 'member' | 'error';
 export type LegalDocumentId = 'terms' | 'privacy';
 export interface Profile {

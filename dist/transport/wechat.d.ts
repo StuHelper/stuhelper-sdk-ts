@@ -1,4 +1,4 @@
-import type { Transport } from './index';
+import type { Transport } from './index.js';
 export interface WechatRequestTask {
     abort?: () => void;
 }

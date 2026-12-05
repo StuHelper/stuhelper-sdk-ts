@@ -1,5 +1,5 @@
-import { ApiError } from './errors'
-import { segment, type HttpClient } from './transport/index'
+import { ApiError } from './errors.js'
+import { segment, type HttpClient } from './transport/index.js'
 
 export type FavoriteKind = 'course' | 'teacher' | 'resource' | 'review'
 export type FavoriteSort = 'newest' | 'name'

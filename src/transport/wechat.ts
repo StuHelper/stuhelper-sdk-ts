@@ -1,5 +1,5 @@
-import { ApiError } from '../errors'
-import type { Transport, TransportRequest, TransportResponse } from './index'
+import { ApiError } from '../errors.js'
+import type { Transport, TransportRequest, TransportResponse } from './index.js'
 
 export interface WechatRequestTask {
   abort?: () => void

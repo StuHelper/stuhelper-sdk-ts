@@ -1,4 +1,4 @@
-import { type HttpClient } from './transport/index';
+import { type HttpClient } from './transport/index.js';
 export declare const notificationBoxes: readonly ["interaction", "review", "verification", "system"];
 export type NotificationBox = (typeof notificationBoxes)[number];
 export interface NotificationItem {

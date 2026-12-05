@@ -1,5 +1,5 @@
-import { ApiError } from './errors'
-import type { HttpClient } from './transport/index'
+import { ApiError } from './errors.js'
+import type { HttpClient } from './transport/index.js'
 
 export type SessionState = 'loading' | 'guest' | 'consent' | 'member' | 'error'
 export type LegalDocumentId = 'terms' | 'privacy'

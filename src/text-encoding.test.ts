@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeField, decodeReviewResponse, encodeField, encodeReviewResponse, fromBase64Url, toBase64Url } from './text-encoding'
+import { decodeField, decodeReviewResponse, encodeField, encodeReviewResponse, fromBase64Url, toBase64Url } from './text-encoding.js'
 
 const nonce = 'AAECAwQFBgcICQoLDA0ODw'
 const vectors: [string, string, 'title' | 'body' | 'append', string, string][] = [

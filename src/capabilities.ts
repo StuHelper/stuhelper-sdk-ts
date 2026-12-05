@@ -1,5 +1,5 @@
-import { ApiError } from './errors'
-import type { HttpClient } from './transport/index'
+import { ApiError } from './errors.js'
+import type { HttpClient } from './transport/index.js'
 
 export interface Capabilities {
   api_version: 1

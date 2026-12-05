@@ -1,5 +1,5 @@
-import { ApiError } from './errors';
-import { segment } from './transport/index';
+import { ApiError } from './errors.js';
+import { segment } from './transport/index.js';
 export const notificationBoxes = ['interaction', 'review', 'verification', 'system'];
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 function parsePage(v) {

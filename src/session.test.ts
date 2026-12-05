@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { SessionApi, SessionMachine } from './session'
-import { HttpClient, type Transport } from './transport/index'
+import { SessionApi, SessionMachine } from './session.js'
+import { HttpClient, type Transport } from './transport/index.js'
 
 describe('SessionMachine & WeChat Mini Program endpoints', () => {
   it('shares one request across 25 concurrent reloads and backs off 1/2/4/8s on 503', async () => {

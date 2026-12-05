@@ -1,5 +1,5 @@
-import { ApiError } from '../errors'
-import { defaultErrorLimit, defaultJsonLimit, type Transport, type TransportRequest, type TransportResponse } from './index'
+import { ApiError } from '../errors.js'
+import { defaultErrorLimit, defaultJsonLimit, type Transport, type TransportRequest, type TransportResponse } from './index.js'
 
 export function readCsrfToken(cookieSource?: string): string | undefined {
   const source = cookieSource ?? (typeof document !== 'undefined' ? document.cookie : '')

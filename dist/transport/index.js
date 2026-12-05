@@ -1,4 +1,4 @@
-import { ApiError, problemDetails, retryAtOf, serverCode } from '../errors';
+import { ApiError, problemDetails, retryAtOf, serverCode } from '../errors.js';
 export const defaultJsonLimit = 4 * 1024 * 1024;
 export const defaultErrorLimit = 64 * 1024;
 const readMethods = new Set(['GET', 'HEAD']);

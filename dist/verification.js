@@ -1,5 +1,5 @@
-import { ApiError } from './errors';
-import { segment } from './transport/index';
+import { ApiError } from './errors.js';
+import { segment } from './transport/index.js';
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 function parseSummary(v) {
     if (!isObj(v) || typeof v.campus_eligibility !== 'boolean' || typeof v.identity_verified !== 'boolean') {

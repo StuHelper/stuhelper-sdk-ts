@@ -1,4 +1,4 @@
-import type { Validator } from '../schema';
+import type { Validator } from '../schema.js';
 export type QueryValue = string | number | boolean | undefined | null;
 export type Query = Record<string, QueryValue | readonly string[]>;
 export interface TransportRequest {

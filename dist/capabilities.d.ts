@@ -1,4 +1,4 @@
-import type { HttpClient } from './transport/index';
+import type { HttpClient } from './transport/index.js';
 export interface Capabilities {
     api_version: 1;
     capabilities: string[];

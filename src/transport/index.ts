@@ -1,5 +1,5 @@
-import { ApiError, problemDetails, retryAtOf, serverCode } from '../errors'
-import type { Validator } from '../schema'
+import { ApiError, problemDetails, retryAtOf, serverCode } from '../errors.js'
+import type { Validator } from '../schema.js'
 
 export type QueryValue = string | number | boolean | undefined | null
 export type Query = Record<string, QueryValue | readonly string[]>
