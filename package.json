@@ -1,0 +1,101 @@
+{
+  "name": "@stuhelper/sdk",
+  "version": "0.1.0",
+  "description": "StuHelper platform-neutral TypeScript SDK for Web and Mini Program clients",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "homepage": "https://github.com/StuHelper/stuhelper-sdk-ts",
+  "repository": "StuHelper/stuhelper-sdk-ts",
+  "engines": {
+    "node": "24.22.1",
+    "pnpm": "10.33.4"
+  },
+  "packageManager": "pnpm@10.33.4",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./errors": {
+      "types": "./dist/errors.d.ts",
+      "default": "./dist/errors.js"
+    },
+    "./schema": {
+      "types": "./dist/schema.d.ts",
+      "default": "./dist/schema.js"
+    },
+    "./mutation": {
+      "types": "./dist/mutation.d.ts",
+      "default": "./dist/mutation.js"
+    },
+    "./text-encoding": {
+      "types": "./dist/text-encoding.d.ts",
+      "default": "./dist/text-encoding.js"
+    },
+    "./transport": {
+      "types": "./dist/transport/index.d.ts",
+      "default": "./dist/transport/index.js"
+    },
+    "./transport/browser": {
+      "types": "./dist/transport/browser.d.ts",
+      "default": "./dist/transport/browser.js"
+    },
+    "./transport/wechat": {
+      "types": "./dist/transport/wechat.d.ts",
+      "default": "./dist/transport/wechat.js"
+    },
+    "./capabilities": {
+      "types": "./dist/capabilities.d.ts",
+      "default": "./dist/capabilities.js"
+    },
+    "./session": {
+      "types": "./dist/session.d.ts",
+      "default": "./dist/session.js"
+    },
+    "./academic": {
+      "types": "./dist/academic.d.ts",
+      "default": "./dist/academic.js"
+    },
+    "./favorites": {
+      "types": "./dist/favorites.d.ts",
+      "default": "./dist/favorites.js"
+    },
+    "./legal": {
+      "types": "./dist/legal.d.ts",
+      "default": "./dist/legal.js"
+    },
+    "./notifications": {
+      "types": "./dist/notifications.d.ts",
+      "default": "./dist/notifications.js"
+    },
+    "./verification": {
+      "types": "./dist/verification.d.ts",
+      "default": "./dist/verification.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "hooks": "lefthook install",
+    "check:docs": "stuhelper-check docs",
+    "check": "pnpm run typecheck && pnpm run lint && pnpm test && pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stuhelper/engineering-tools": "git+https://github.com/StuHelper/stuhelper-tooling.git#v0.1.17",
+    "@tsconfig/node24": "24.0.5",
+    "@types/node": "24.19.4",
+    "eslint": "10.13.0",
+    "lefthook": "2.2.4",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.0",
+    "vitest": "5.0.5"
+  }
+}
