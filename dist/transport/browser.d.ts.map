@@ -1,0 +1,1 @@
+{"version":3,"file":"browser.d.ts","sourceRoot":"","sources":["../../src/transport/browser.ts"],"names":[],"mappings":"AACA,OAAO,EAAuC,KAAK,SAAS,EAAiD,MAAM,SAAS,CAAA;AAE5H,wBAAgB,aAAa,CAAC,YAAY,CAAC,EAAE,MAAM,GAAG,MAAM,GAAG,SAAS,CAQvE;AAED;;;;GAIG;AACH,eAAO,MAAM,YAAY,EAAE,OAAO,KAajC,CAAA;AAyCD,wBAAgB,sBAAsB,CAAC,OAAO,GAAE,OAAO,KAAoB,GAAG,SAAS,CA6CtF"}
