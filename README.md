@@ -1,17 +1,24 @@
 # stuhelper-sdk-ts (`@stuhelper/sdk`)
 
-StuHelper 平台无关 TypeScript SDK，由 `stuhelper-web` 与 `stuhelper-miniprogram` 共享，零第三方运行时依赖。
+更新日期：2026-12-09。
 
-## 导出边界
+StuHelper 跨端共享的 TypeScript 接口 SDK，供 `stuhelper-web`、`stuhelper-admin`、`stuhelper-miniprogram` 及后续原生客户端锁定版本使用。
 
-- `@stuhelper/sdk/errors`：服务端错误码归一化、`ApiError` 与重试时间解析。
-- `@stuhelper/sdk/schema`：跨运行时 JSON Schema / 日期校验与 OpenAPI 裁剪工具。
-- `@stuhelper/sdk/mutation`：幂等写入防重状态机（`Mutation`、`snapshot`）。
-- `@stuhelper/sdk/text-encoding`：纯 JS 实现的评课正文 v1 编解码（不依赖 `atob` / `TextDecoder`）。
-- `@stuhelper/sdk/transport`：平台无关 `Transport` 与 `HttpClient`。
-- `@stuhelper/sdk/transport/browser`：浏览器同源 Cookie + CSRF 传输适配器。
-- `@stuhelper/sdk/transport/wechat`：微信小程序 `wx.request` + Bearer 会话传输适配器。
-- `@stuhelper/sdk/capabilities` / `session` / `academic` / `favorites` / `legal` / `notifications` / `verification`：分域业务客户端与状态机。
+## 设计要点
+
+- **环境无关与 ESM Tree-shaking**：核心层不引用浏览器 DOM、`window`/`document`、Vue 运行时或微信 `wx` 全局对象；平台底层请求通过 `transport/browser` 与 `transport/wechat` 注入。
+- **成熟开源库组合**：包含全模块 OpenAPI 生成类型、`openapi-fetch` 客户端、`Valibot`（或编译期静态校验函数，不在生产包内打入完整 OpenAPI JSON）、`@tanstack/query-core` 与 `@yornaath/batshit`（合并列表中的散碎 `lookup` 请求）。
+- **风控挑战重放与构建隔离**：内置 `403 challenge_required` 挂起重放拦截器（完成天御 L1~L3 验证换取通行证后自动重放挂起请求）与 `429 rate_limited` 退避解析；编译输出 `dist/` 不提交进 Git。
+
+## 模块导出
+
+- `@stuhelper/sdk/errors`：RFC 9457 `ProblemDetails` 错误解析、`ApiError` 与 `429` 重试等待时间解析。
+- `@stuhelper/sdk/validators`：基于 `Valibot` 或编译期静态规则的字段与日期校验。
+- `@stuhelper/sdk/mutation`：带 `Idempotency-Key` 锁定的幂等写入防重状态管理。
+- `@stuhelper/sdk/guard`：`403 challenge_required` 请求队列挂起、验证码通行证回调与自动重放。
+- `@stuhelper/sdk/batch`：基于 `@yornaath/batshit` 的课程、教师、学院与用户摘要批量查询合并。
+- `@stuhelper/sdk/transport`：环境无关 `Transport` 与 `openapi-fetch` 封装，以及 `transport/browser`（同源 Cookie + CSRF）和 `transport/wechat`（`wx.request` + Bearer）适配器。
+- `@stuhelper/sdk/capabilities` / `session` / `academic` / `resources` / `favorites` / `legal` / `notifications` / `verification` / `admin`：按业务域划分的接口调用方法与 QueryKey 构造函数。
 
 ## 常用命令
 
