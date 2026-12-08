@@ -2,15 +2,15 @@
 
 更新日期：2026-12-09。
 
-遵循 [StuHelper 根仓工程约定](https://github.com/StuHelper/stuhelper/blob/develop/AGENTS.md)。本仓库维护跨端唯一契约与客户端 SDK（`@stuhelper/sdk`），供 `stuhelper-web`、`stuhelper-admin`、`stuhelper-miniprogram` 及未来原生多端共享。
+遵循 [StuHelper 根仓工程约定](https://github.com/StuHelper/stuhelper/blob/develop/AGENTS.md)。本仓库维护跨端共享的 TypeScript 接口 SDK（`@stuhelper/sdk`），供 `stuhelper-web`、`stuhelper-admin`、`stuhelper-miniprogram` 及后续原生客户端调用。
 
-## 专属边界与约束
+## 职责与技术约束
 
-- 核心层保持宿主平台无关（严禁直接耦合浏览器 DOM、`window`/`document`、Vue 运行时或微信 `wx` 全局对象）且支持 ESM Tree-shaking；平台传输差异通过 `transport/browser` 与 `transport/wechat` 适配器注入。
-- 统一承载全模块 OpenAPI 生成类型、`openapi-fetch` 强类型客户端、`Valibot`（或编译期生成的静态校验器）、`@tanstack/query-core` 查询内核、`@yornaath/batshit` 微批合并器与全局 `403 challenge_required` 挂起重放拦截器。
-- 废除“零运行时依赖”旧教条，但引入的共享依赖须满足宿主无关与 Tree-shaking 准入标准，严禁将未裁剪的完整 OpenAPI JSON 塞入生产包，严禁将编译产物 `dist/` 提交进 Git。
-- 提供方 OpenAPI 变更后，先同步契约来源记录与生成类型再发布新版本供各消费方锁定使用，禁止手改生成文件。
+- 核心代码保持运行环境无关（不直接引用浏览器 DOM、`window`/`document`、Vue 运行时或微信 `wx` 全局对象），支持 ESM Tree-shaking；网络传输差异通过 `transport/browser` 与 `transport/wechat` 适配器注入。
+- 集中提供全模块 OpenAPI 生成类型、`openapi-fetch` 请求客户端、`Valibot`（或编译期生成的静态校验函数）、`@tanstack/query-core`、`@yornaath/batshit` 批量查询合并以及 `403 challenge_required` 挂起重放。
+- 通用功能优先选用满足环境无关与 Tree-shaking 要求的成熟开源库；禁止将未裁剪的完整 OpenAPI JSON 打入生产包，编译输出目录 `dist/` 不提交进 Git。
+- 提供方修改 OpenAPI 后，先同步契约来源记录并重新生成类型代码，再发布新版本供各前端锁定安装，禁止手动修改生成文件。
 
 ## 本地验证
 
-- 执行 `make setup && make check` 验证类型检查、代码规范、单测、Tree-shaking 导出与构建产物。
+- 执行 `make setup && make check` 验证文档规则、类型检查、ESLint、单测、Tree-shaking 导出与构建产物。
