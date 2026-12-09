@@ -1,0 +1,6208 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StuHelper Groups",
+    "version": "0.7.0",
+    "description": "Server-authorized QQ group services. UTC RFC3339 times, durations in seconds. Bot ingress is a trusted server Go interface."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/groups/{group}": {
+      "put": {
+        "operationId": "configureGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[ -~]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "groups_conflict: Stale expected_revision, immutable school change, or idempotency key reused with different content. groups_cooldown: Cooldown or pending action capacity prevents this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "groups_unprocessable: Body does not match the selected command or request schema. groups_disabled: Feature is not configured or enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupConfigInput"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getGroup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{group}/commands": {
+      "post": {
+        "operationId": "command",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[ -~]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "groups_conflict: Stale expected_revision, immutable school change, or idempotency key reused with different content. groups_cooldown: Cooldown or pending action capacity prevents this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "groups_unprocessable: Body does not match the selected command or request schema. groups_disabled: Feature is not configured or enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Command"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{group}/batch": {
+      "post": {
+        "operationId": "batch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[ -~]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "groups_conflict: Stale expected_revision, immutable school change, or idempotency key reused with different content. groups_cooldown: Cooldown or pending action capacity prevents this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "groups_unprocessable: Body does not match the selected command or request schema. groups_disabled: Feature is not configured or enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Bulk"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/blacklists": {
+      "post": {
+        "operationId": "blacklists",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[ -~]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "groups_conflict: Stale expected_revision, immutable school change, or idempotency key reused with different content. groups_cooldown: Cooldown or pending action capacity prevents this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "groups_unprocessable: Body does not match the selected command or request schema. groups_disabled: Feature is not configured or enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlacklistInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups": {
+      "get": {
+        "operationId": "listGroups",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "description": "Case-insensitive group name substring or substring of the displayed masked number.",
+            "schema": {
+              "type": "string",
+              "maxLength": 180
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSummaryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/progress": {
+      "get": {
+        "operationId": "ownProgress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{group}/members": {
+      "get": {
+        "operationId": "listMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "requested",
+                "awaiting_verification",
+                "grace",
+                "extended",
+                "exempt",
+                "restored",
+                "removal_pending",
+                "removed"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "joined",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exempt",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/actions": {
+      "get": {
+        "operationId": "listActions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "executing",
+                "unknown",
+                "succeeded",
+                "failed",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ai_execute",
+                "analyze",
+                "apply",
+                "approve",
+                "blacklist",
+                "card",
+                "dice",
+                "exempt",
+                "extend",
+                "feedback",
+                "forward",
+                "kick",
+                "mute",
+                "password",
+                "preview",
+                "recall",
+                "recheck",
+                "remind",
+                "report",
+                "rule",
+                "self_mute",
+                "send",
+                "subscribe",
+                "unblacklist",
+                "unmute",
+                "warn",
+                "watch",
+                "welcome"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/actions/{action}": {
+      "get": {
+        "operationId": "getGroupAction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "path",
+            "name": "action",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current group action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Action"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Return the current receipt for one group action after rechecking group access."
+      }
+    },
+    "/api/v1/groups/{group}/reports": {
+      "get": {
+        "operationId": "listReports",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "suggested",
+                "pending_execution",
+                "resolved"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/hits": {
+      "get": {
+        "operationId": "listHits",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HitPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/messages": {
+      "get": {
+        "operationId": "listMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "in": "query",
+            "name": "recalled",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "asc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/subscriptions": {
+      "get": {
+        "operationId": "listSubscriptions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/blacklist": {
+      "get": {
+        "operationId": "listBlacklist",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlacklistPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/warnings": {
+      "get": {
+        "operationId": "listWarnings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarningsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/watch": {
+      "get": {
+        "operationId": "listWatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; cursor is the last scanned ID. Current authorization and retention are checked on every page. Empty items with next_cursor may occur after filtering."
+      }
+    },
+    "/api/v1/groups/{group}/deliveries": {
+      "get": {
+        "operationId": "listDeliveries",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current result. Pending is not executed; unknown requires lookup.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists delivery results."
+      }
+    },
+    "/api/v1/groups/me": {
+      "get": {
+        "operationId": "listMyGroups",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Own group information and current eligibility guidance, including explicit unknown facts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyGroupPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Authenticated user only; no owner/issuer/subject parameter or management role is accepted. Includes joined memberships and active applications in configured groups; excludes removed or unmanaged groups. Ordered by group ID in bytewise ascending order. Read-only: no admission, punishment, inbox or audit writes."
+      }
+    },
+    "/api/v1/groups/{group}/audit": {
+      "get": {
+        "operationId": "listAudit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Group management audit entries; never contains message bodies or recalled content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Current identity cannot perform this operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "groups_not_found: Requested group, member, message or related object does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Ascending record ID in bytewise (C collation) order; requires groups.configure on the target group. Contains only sanitized management audit metadata and never records or exposes recalled message bodies."
+      }
+    },
+    "/api/v1/groups/directory": {
+      "get": {
+        "operationId": "listGroupDirectory",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "school",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "school",
+                "department",
+                "grade",
+                "course",
+                "club"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Strong ETag from a previous response for conditional 304 revalidation after live authorization.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Discoverable public group cards within the caller's campus eligibility or public visibility policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryGroupPage"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "description": "Private conditional revalidation directive.",
+                "schema": {
+                  "type": "string",
+                  "example": "private, no-cache"
+                }
+              },
+              "ETag": {
+                "description": "Strong validator bound to response content and caller scope.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Request headers that influence representation or authorization scope.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not Modified after live authentication and authorization.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Private conditional revalidation directive.",
+                "schema": {
+                  "type": "string",
+                  "example": "private, no-cache"
+                }
+              },
+              "ETag": {
+                "description": "Strong validator bound to response content and caller scope.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Vary": {
+                "description": "Request headers that influence representation or authorization scope.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "groups_invalid_request: Invalid school, category or pagination query parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "groups_unauthenticated: Missing or invalid authenticated identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "groups_forbidden: Caller is restricted from discovering groups in the requested scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "groups_unavailable: Database or fact provider is unavailable, or an upstream result cannot be verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Authenticated user discovery directory for managed QQ groups with discoverable=true. Groups requiring student verification are visible only when the caller currently holds valid campus eligibility in that school; groups without student requirement remain publicly discoverable to authenticated users. Discloses only masked group numbers, admission summary and the caller's own joined/state."
+      }
+    },
+    "/api/v1/groups/operations/archive-settings": {
+      "get": {
+        "operationId": "getArchiveSettings",
+        "description": "Read the platform-wide group archive policy.",
+        "responses": {
+          "200": {
+            "description": "Current revision. Revision 0 indicates that no policy has been saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveSettingsRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unexpected query parameters or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current identity is not authorized to read this policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateArchiveSettings",
+        "description": "Publish the group archive policy for the worker. Records an audit entry and emits a revision event.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveSettingsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current revision. Revision 0 indicates that no policy has been saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid policy or idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current identity is not authorized to read this policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision mismatch or idempotency key reuse.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request does not match the policy schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/operations/archive-settings/worker": {
+      "get": {
+        "operationId": "readArchiveSettingsForWorker",
+        "description": "Fetch a revision for the independently deployed archive worker, using its dedicated read-only credential.",
+        "security": [
+          {
+            "archiveWorkerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current revision. Revision 0 indicates that no policy has been saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unexpected query parameters or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The host denies worker policy access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "acknowledgeArchiveSettingsWorker",
+        "description": "Report the effective policy revision accepted by the archive worker. This credential cannot update settings.",
+        "security": [
+          {
+            "archiveWorkerBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveWorkerAck"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The worker observation was recorded."
+          },
+          "400": {
+            "description": "Unexpected query parameters or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The host denies worker policy access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The worker must fetch the current revision before acknowledging it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid acknowledgment body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{group}/governance-policy": {
+      "get": {
+        "operationId": "getGovernancePolicy",
+        "description": "Read desired and recently applied governance revisions for a currently authorized group.",
+        "responses": {
+          "200": {
+            "description": "Current desired revision and effective worker report. Local indicates no managed policy is effective.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernancePolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unexpected query parameters or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current identity is not authorized to read this policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          }
+        ]
+      },
+      "put": {
+        "operationId": "updateGovernancePolicy",
+        "description": "Save all four overrides for one uniquely registered group. Host configuration determines its executor.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GovernancePolicyInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved desired revision. Verify applied status using GET.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernancePolicy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid policy or idempotency key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current identity is not authorized to read this policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision changed, idempotency key conflicts, or current executor registration is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request does not match the policy schema.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/operations/governance-policy/worker": {
+      "get": {
+        "operationId": "readGovernancePolicyForWorker",
+        "description": "Read the policy for the one group bound by the dedicated worker credential.",
+        "security": [
+          {
+            "governanceWorkerBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Null target and policy preserve local protection. A non-null target accompanies a published policy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GovernanceWorkerSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unexpected query parameters or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The host denies worker policy access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "acknowledgeGovernancePolicyWorker",
+        "description": "Reports the locally installed revision for the provisioned group. When no central policy exists, sends revision zero and the local effective flags. Requires the dedicated worker credential.",
+        "security": [
+          {
+            "governanceWorkerBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GovernanceWorkerAck"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The worker observation was recorded."
+          },
+          "400": {
+            "description": "Unexpected query parameters or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid authentication.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The host denies worker policy access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The worker must fetch the current revision before acknowledging it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid acknowledgment body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy authority is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "archiveWorkerBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "governanceWorkerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Deployment-provisioned dedicated credential for one registered executor group."
+      }
+    },
+    "schemas": {
+      "Command": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ApplyCommand"
+          },
+          {
+            "$ref": "#/components/schemas/PasswordCommand"
+          },
+          {
+            "$ref": "#/components/schemas/DiceCommand"
+          },
+          {
+            "$ref": "#/components/schemas/SelfMuteCommand"
+          },
+          {
+            "$ref": "#/components/schemas/ReportCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RecheckCommand"
+          },
+          {
+            "$ref": "#/components/schemas/ExtendCommand"
+          },
+          {
+            "$ref": "#/components/schemas/ExemptCommand"
+          },
+          {
+            "$ref": "#/components/schemas/UnexemptCommand"
+          },
+          {
+            "$ref": "#/components/schemas/WarnCommand"
+          },
+          {
+            "$ref": "#/components/schemas/MuteCommand"
+          },
+          {
+            "$ref": "#/components/schemas/UnmuteCommand"
+          },
+          {
+            "$ref": "#/components/schemas/KickCommand"
+          },
+          {
+            "$ref": "#/components/schemas/BlacklistCommand"
+          },
+          {
+            "$ref": "#/components/schemas/UnblacklistCommand"
+          },
+          {
+            "$ref": "#/components/schemas/SendCommand"
+          },
+          {
+            "$ref": "#/components/schemas/ForwardCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RecallCommand"
+          },
+          {
+            "$ref": "#/components/schemas/CardCommand"
+          },
+          {
+            "$ref": "#/components/schemas/CardPreviewCommand"
+          },
+          {
+            "$ref": "#/components/schemas/AnalyzeCommand"
+          },
+          {
+            "$ref": "#/components/schemas/PreviewCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RuleCommand"
+          },
+          {
+            "$ref": "#/components/schemas/SubscribeCommand"
+          },
+          {
+            "$ref": "#/components/schemas/FeedbackCommand"
+          },
+          {
+            "$ref": "#/components/schemas/WatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/AiExecuteCommand"
+          },
+          {
+            "$ref": "#/components/schemas/CancelActionCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RetryActionCommand"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "apply": "#/components/schemas/ApplyCommand",
+            "password": "#/components/schemas/PasswordCommand",
+            "dice": "#/components/schemas/DiceCommand",
+            "self_mute": "#/components/schemas/SelfMuteCommand",
+            "report": "#/components/schemas/ReportCommand",
+            "recheck": "#/components/schemas/RecheckCommand",
+            "extend": "#/components/schemas/ExtendCommand",
+            "exempt": "#/components/schemas/ExemptCommand",
+            "unexempt": "#/components/schemas/UnexemptCommand",
+            "warn": "#/components/schemas/WarnCommand",
+            "mute": "#/components/schemas/MuteCommand",
+            "unmute": "#/components/schemas/UnmuteCommand",
+            "kick": "#/components/schemas/KickCommand",
+            "blacklist": "#/components/schemas/BlacklistCommand",
+            "unblacklist": "#/components/schemas/UnblacklistCommand",
+            "send": "#/components/schemas/SendCommand",
+            "forward": "#/components/schemas/ForwardCommand",
+            "recall": "#/components/schemas/RecallCommand",
+            "card": "#/components/schemas/CardCommand",
+            "card_preview": "#/components/schemas/CardPreviewCommand",
+            "analyze": "#/components/schemas/AnalyzeCommand",
+            "preview": "#/components/schemas/PreviewCommand",
+            "rule": "#/components/schemas/RuleCommand",
+            "subscribe": "#/components/schemas/SubscribeCommand",
+            "feedback": "#/components/schemas/FeedbackCommand",
+            "watch": "#/components/schemas/WatchCommand",
+            "ai_execute": "#/components/schemas/AiExecuteCommand",
+            "cancel_action": "#/components/schemas/CancelActionCommand",
+            "retry_action": "#/components/schemas/RetryActionCommand"
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "max_value": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Configured upper bound for randomized commands such as dice_sides."
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Effective duration in seconds for timed dispositions or voluntary self_mute."
+          },
+          "pity_remaining": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Remaining attempts before guaranteed pity trigger when pity > 0."
+          },
+          "missing_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 7,
+            "items": {
+              "type": "string",
+              "enum": [
+                "school",
+                "grade",
+                "department",
+                "name",
+                "student_id",
+                "gender",
+                "nickname"
+              ]
+            },
+            "description": "Optional list of card template field keys not yet disclosed or available."
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "action",
+          "value",
+          "detail"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "groups_invalid_request",
+              "groups_unauthenticated",
+              "groups_forbidden",
+              "groups_not_found",
+              "groups_conflict",
+              "groups_unprocessable",
+              "groups_disabled",
+              "groups_cooldown",
+              "groups_unavailable"
+            ],
+            "description": "groups_invalid_request: Malformed JSON, invalid pagination or missing/invalid idempotency key. groups_unauthenticated: Missing or invalid authenticated identity. groups_forbidden: Current identity cannot perform this operation. groups_not_found: Requested group, member, message or related object does not exist. groups_conflict: Stale expected_revision, immutable school change, or idempotency key reused with different content. groups_unprocessable: Body does not match the selected command or request schema. groups_disabled: Feature is not configured or enabled. groups_cooldown: Cooldown or pending action capacity prevents this operation. groups_unavailable: Database, authorization or fact provider is unavailable, or an upstream result cannot be verified."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "member_cooldown",
+              "action_queue_full",
+              "revision_mismatch",
+              "school_immutable",
+              "idempotency_mismatch",
+              "action_executing",
+              "bot_disabled",
+              "password_mode_disabled",
+              "dice_disabled",
+              "self_mute_disabled",
+              "card_check_disabled",
+              "invalid_field",
+              "missing_mute_seconds",
+              "missing_cooldown_seconds",
+              "missing_password",
+              "schema_validation_failed"
+            ],
+            "description": "Optional sanitized subcode for localized UI and bot prompts."
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Optional request field name associated with validation or conflict errors."
+          },
+          "retry_after_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional remaining cooldown seconds; paired with the HTTP Retry-After header."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "Bulk": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "targets",
+          "command",
+          "preview"
+        ],
+        "properties": {
+          "targets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "command": {
+            "$ref": "#/components/schemas/BatchCommand"
+          },
+          "preview": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BulkResult": {
+        "type": "object",
+        "required": [
+          "items",
+          "executed",
+          "skipped"
+        ],
+        "properties": {
+          "items": {
+            "$ref": "#/components/schemas/BulkItems"
+          },
+          "executed": {
+            "$ref": "#/components/schemas/BulkItems"
+          },
+          "skipped": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/BulkSkippedItem"
+            }
+          }
+        },
+        "description": "items contains every target in request order. executed contains accepted commands (pending means queued) or projected commands in preview. skipped lists all other targets with a stable code and a display reason. Both lists preserve request order and may be empty."
+      },
+      "BlacklistInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "groups",
+          "target",
+          "seconds",
+          "remove"
+        ],
+        "properties": {
+          "groups": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            }
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "remove": {
+            "type": "boolean"
+          }
+        },
+        "description": "Apply or remove a blacklist entry for the specified groups. Records the actor, scope, target, action, outcome and time automatically."
+      },
+      "Member": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp. 0001-01-01T00:00:00Z means no deadline/event is currently set."
+          },
+          "reminder": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp. 0001-01-01T00:00:00Z means no deadline/event is currently set."
+          },
+          "password": {
+            "type": "boolean"
+          },
+          "password_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Dynamic password generation matched by this member."
+          },
+          "exempt": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "failures": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "last_play": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp. 0001-01-01T00:00:00Z means no deadline/event is currently set."
+          },
+          "muted_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "UTC timestamp. 0001-01-01T00:00:00Z means no deadline/event is currently set."
+          },
+          "id": {
+            "type": "string"
+          },
+          "joined": {
+            "type": "boolean"
+          },
+          "display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          }
+        },
+        "required": [
+          "owner",
+          "state",
+          "deadline",
+          "reminder",
+          "password",
+          "exempt",
+          "extended",
+          "failures",
+          "last_play",
+          "muted_until",
+          "joined",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Action": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "capability": {
+            "type": "string"
+          },
+          "command": {
+            "$ref": "#/components/schemas/ActionCommand"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "executing",
+              "unknown",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "result": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lease_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Execution lease deadline; present only while executing."
+          },
+          "actor_display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          },
+          "target_display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "actor",
+          "capability",
+          "command",
+          "state",
+          "result",
+          "created"
+        ],
+        "additionalProperties": false
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "recalled": {
+            "type": "boolean"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attachments": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "Opaque media references. Backend proxy enforces current group access and the same expiry."
+          },
+          "recalled_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "body",
+          "recalled",
+          "expires",
+          "attachments"
+        ],
+        "additionalProperties": false
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "reporter": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "description": "Owner key of the reported message author when the message was retained at report creation time; never includes message body."
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "analysis": {
+            "type": "string"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "resolved_by": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "reporter_display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          },
+          "target_display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          }
+        },
+        "required": [
+          "reporter",
+          "message",
+          "reason",
+          "state",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Hit": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          }
+        },
+        "required": [
+          "owner",
+          "message",
+          "rules",
+          "state",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Subscription": {
+        "type": "object",
+        "properties": {
+          "receiver": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/Actor"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiver",
+          "enabled",
+          "actor",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "ActionCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ai_execute",
+              "analyze",
+              "apply",
+              "approve",
+              "blacklist",
+              "card",
+              "card_preview",
+              "dice",
+              "exempt",
+              "extend",
+              "feedback",
+              "forward",
+              "kick",
+              "mute",
+              "password",
+              "preview",
+              "recall",
+              "recheck",
+              "remind",
+              "report",
+              "rule",
+              "self_mute",
+              "send",
+              "subscribe",
+              "unblacklist",
+              "unexempt",
+              "unmute",
+              "warn",
+              "watch",
+              "welcome",
+              "cancel_action",
+              "retry_action"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "receiver": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "Blacklist": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "permanent": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          }
+        },
+        "required": [
+          "id",
+          "until",
+          "permanent"
+        ],
+        "additionalProperties": false
+      },
+      "Warnings": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "Watch": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string"
+          },
+          "display_label": {
+            "type": "string",
+            "description": "Current published profile nickname when available. Resolved after authorizing the group list."
+          }
+        },
+        "required": [
+          "enabled",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Delivery": {
+        "type": "object",
+        "properties": {
+          "receiver": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiver",
+          "action",
+          "state",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "GroupConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[^/]+$",
+            "not": {
+              "enum": [
+                "me",
+                "*"
+              ]
+            }
+          },
+          "school": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "before",
+              "muted",
+              "password"
+            ]
+          },
+          "require_student": {
+            "type": "boolean"
+          },
+          "require_qq_connect": {
+            "type": "boolean",
+            "description": "Require QQ Connect in addition to the deployed bot channel binding."
+          },
+          "accept_alumni": {
+            "type": "boolean"
+          },
+          "accept_temporary": {
+            "type": "boolean"
+          },
+          "grace_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 31536000,
+            "description": "Effective grace period in seconds. When the unified platform policy center is enabled, groups.grace_period_days at the school scope is authoritative and returned on read."
+          },
+          "reminder_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "retention_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "card_template": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "auto_card": {
+            "type": "boolean"
+          },
+          "dice_sides": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000000,
+            "not": {
+              "enum": [
+                1
+              ]
+            }
+          },
+          "mute_probability": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "mute_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 2592000
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "pity": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "keywords": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          },
+          "repeat_threshold": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "auto_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "warn",
+                "recall",
+                "mute",
+                "kick",
+                "blacklist"
+              ]
+            }
+          },
+          "welcome": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "rules_template": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "check_card": {
+            "type": "boolean"
+          },
+          "remind_card": {
+            "type": "boolean"
+          },
+          "block_links": {
+            "type": "boolean"
+          },
+          "frequency_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "frequency_limit": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "warning_limit": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "bot_enabled": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "string",
+            "description": "Masked QQ group number; only its final four digits are shown."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "password_set": {
+            "type": "boolean"
+          },
+          "password_epoch": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Monotonic generation counter incremented whenever the dynamic password is set, rotated or cleared."
+          },
+          "discoverable": {
+            "type": "boolean",
+            "description": "Whether the group appears in the student-facing directory."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "",
+              "school",
+              "department",
+              "grade",
+              "course",
+              "club"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "password_hint": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "id",
+          "school",
+          "mode",
+          "require_student",
+          "require_qq_connect",
+          "accept_alumni",
+          "accept_temporary",
+          "grace_seconds",
+          "reminder_seconds",
+          "retention_seconds",
+          "card_template",
+          "auto_card",
+          "dice_sides",
+          "mute_probability",
+          "mute_seconds",
+          "cooldown_seconds",
+          "pity",
+          "keywords",
+          "repeat_threshold",
+          "auto_actions",
+          "welcome",
+          "rules_template",
+          "check_card",
+          "remind_card",
+          "block_links",
+          "frequency_seconds",
+          "frequency_limit",
+          "warning_limit",
+          "name",
+          "bot_enabled",
+          "discoverable",
+          "category",
+          "description",
+          "password_hint",
+          "number",
+          "revision",
+          "password_set"
+        ]
+      },
+      "GroupConfigInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "not": {
+              "enum": [
+                "me",
+                "*",
+                "directory"
+              ]
+            },
+            "pattern": "^[^/]+$"
+          },
+          "school": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "before",
+              "muted",
+              "password"
+            ]
+          },
+          "require_student": {
+            "type": "boolean"
+          },
+          "require_qq_connect": {
+            "type": "boolean",
+            "description": "Require QQ Connect in addition to the deployed bot channel binding."
+          },
+          "accept_alumni": {
+            "type": "boolean"
+          },
+          "accept_temporary": {
+            "type": "boolean"
+          },
+          "grace_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 31536000,
+            "description": "Effective grace period in seconds. When the unified platform policy center is enabled, groups.grace_period_days at the school scope is authoritative and returned on read."
+          },
+          "reminder_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "retention_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "card_template": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "auto_card": {
+            "type": "boolean"
+          },
+          "dice_sides": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000000,
+            "not": {
+              "enum": [
+                1
+              ]
+            }
+          },
+          "mute_probability": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "mute_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 2592000
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "pity": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "keywords": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            }
+          },
+          "repeat_threshold": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "auto_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "warn",
+                "recall",
+                "mute",
+                "kick",
+                "blacklist"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "welcome": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "rules_template": {
+            "type": "string",
+            "maxLength": 8192
+          },
+          "check_card": {
+            "type": "boolean"
+          },
+          "remind_card": {
+            "type": "boolean"
+          },
+          "block_links": {
+            "type": "boolean"
+          },
+          "frequency_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          "frequency_limit": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "warning_limit": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "bot_enabled": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "string",
+            "pattern": "^[0-9]{5,20}$",
+            "description": "Optional real group number for create/update; omitted preserves the stored masked number."
+          },
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "0 creates a group; otherwise must equal the current revision. A successful update increments revision by one."
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "writeOnly": true,
+            "description": "Omitted preserves password; empty clears it (not allowed in password mode). Never returned or saved as plaintext."
+          },
+          "discoverable": {
+            "type": "boolean",
+            "description": "Optional directory visibility flag; defaults to false when omitted."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "",
+              "school",
+              "department",
+              "grade",
+              "course",
+              "club"
+            ],
+            "description": "Optional directory category; empty when uncategorized."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "Optional public group summary shown in the directory."
+          },
+          "password_hint": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "Optional hint telling applicants where to obtain the dynamic password."
+          }
+        },
+        "required": [
+          "id",
+          "school",
+          "mode",
+          "require_student",
+          "require_qq_connect",
+          "accept_alumni",
+          "accept_temporary",
+          "grace_seconds",
+          "reminder_seconds",
+          "retention_seconds",
+          "card_template",
+          "auto_card",
+          "dice_sides",
+          "mute_probability",
+          "mute_seconds",
+          "cooldown_seconds",
+          "pity",
+          "keywords",
+          "repeat_threshold",
+          "auto_actions",
+          "welcome",
+          "rules_template",
+          "check_card",
+          "remind_card",
+          "block_links",
+          "frequency_seconds",
+          "frequency_limit",
+          "warning_limit",
+          "name",
+          "bot_enabled",
+          "expected_revision"
+        ]
+      },
+      "GroupSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "school": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "description": "Masked QQ group number, same as GroupConfig.number."
+          },
+          "member_count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Number of members whose joined fact is currently true."
+          },
+          "bot_enabled": {
+            "type": "boolean"
+          },
+          "require_student": {
+            "type": "boolean"
+          },
+          "pending_count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "description": "Sum of unresolved eligibility records (requested, awaiting_verification, grace, extended, removal_pending) and actions in pending/executing/unknown. One member can contribute to both counts."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "school",
+          "name",
+          "number",
+          "member_count",
+          "bot_enabled",
+          "require_student",
+          "pending_count",
+          "revision"
+        ]
+      },
+      "Actor": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "issuer": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer",
+          "subject"
+        ]
+      },
+      "GroupSummaryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupSummary"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "MemberPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Member"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "ActionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "ReportPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "HitPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "MessagePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "SubscriptionPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Subscription"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "BlacklistPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Blacklist"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "WarningsPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Warnings"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "WatchPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Watch"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "DeliveryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Delivery"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted. A filtered page may be empty with a nonempty cursor."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "ApplyCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "apply"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "User command; caller only."
+      },
+      "PasswordCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "password"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "description": "User command; caller only."
+      },
+      "DiceCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "dice"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "User command; caller only."
+      },
+      "SelfMuteCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "self_mute"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "User command; caller only."
+      },
+      "ReportCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "report"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "text"
+        ],
+        "description": "User command; caller only."
+      },
+      "RecheckCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recheck"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "ExtendCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "extend"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 31536000
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "seconds"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "ExemptCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exempt"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "UnexemptCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unexempt"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; revokes member exemption and re-evaluates current admission eligibility."
+      },
+      "WarnCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "warn"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "MuteCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mute"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 2592000
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "seconds"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "UnmuteCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unmute"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "KickCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "kick"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "BlacklistCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "blacklist"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 31536000,
+            "description": "Duration in seconds. A value of zero or omission applies a permanent blacklist entry."
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "UnblacklistCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unblacklist"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "SendCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "send"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "ForwardCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "forward"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind",
+          "message"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "RecallCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recall"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind",
+          "message"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "CardCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "card"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "text": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "text"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "AnalyzeCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "analyze"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "PreviewCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "preview"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "text"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "RuleCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rule"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "text",
+          "message"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "SubscribeCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "subscribe"
+            ]
+          },
+          "receiver": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "receiver",
+          "enabled"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "FeedbackCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "feedback"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "text"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "WatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "watch"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "enabled"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "AiExecuteCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ai_execute"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "WarnBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "warn"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "MuteBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mute"
+            ]
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 2592000
+          }
+        },
+        "required": [
+          "kind",
+          "seconds"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "UnmuteBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unmute"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "KickBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "kick"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "RecheckBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "recheck"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "ExtendBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "extend"
+            ]
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 31536000
+          }
+        },
+        "required": [
+          "kind",
+          "seconds"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "ExemptBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exempt"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "UnexemptBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "unexempt"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "description": "Management command; revokes member exemption and re-evaluates current admission eligibility."
+      },
+      "CardBatchCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "card"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 8192
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "description": "Management command; requires current group-scoped capability."
+      },
+      "BatchCommand": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/WarnBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/MuteBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/UnmuteBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/KickBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/RecheckBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/ExtendBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/ExemptBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/UnexemptBatchCommand"
+          },
+          {
+            "$ref": "#/components/schemas/CardBatchCommand"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "warn": "#/components/schemas/WarnBatchCommand",
+            "mute": "#/components/schemas/MuteBatchCommand",
+            "unmute": "#/components/schemas/UnmuteBatchCommand",
+            "kick": "#/components/schemas/KickBatchCommand",
+            "recheck": "#/components/schemas/RecheckBatchCommand",
+            "extend": "#/components/schemas/ExtendBatchCommand",
+            "exempt": "#/components/schemas/ExemptBatchCommand",
+            "unexempt": "#/components/schemas/UnexemptBatchCommand",
+            "card": "#/components/schemas/CardBatchCommand"
+          }
+        }
+      },
+      "MyGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Internal group ID."
+          },
+          "name": {
+            "type": "string"
+          },
+          "school": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "pattern": "^(?:|\\*+[0-9]{4})$",
+            "description": "Masked group number, showing at most the final four digits; empty when not recorded."
+          },
+          "joined": {
+            "type": "boolean",
+            "description": "True only after the bot confirms group membership; an application does not imply joining."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "awaiting_verification",
+              "grace",
+              "extended",
+              "exempt",
+              "restored",
+              "removal_pending"
+            ],
+            "description": "Stored processing state for this authenticated user; removed memberships are excluded."
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Current deadline in UTC, or null when none. Reads do not extend or restart the deadline."
+          },
+          "requires_password": {
+            "type": "boolean",
+            "description": "The group uses password mode. A previously accepted password is not listed as missing."
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "eligible",
+              "ineligible",
+              "unknown"
+            ],
+            "description": "Current prerequisite assessment, separate from recorded membership/approval or exemption. Any required unknown fact prevents eligible."
+          },
+          "missing_conditions": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "enum": [
+                "qq_onebot",
+                "qq_connect",
+                "student_verification",
+                "alumni_not_accepted",
+                "temporary_not_accepted",
+                "password",
+                "restricted"
+              ]
+            },
+            "description": "Confirmed unmet conditions only. restricted discloses no blacklist reasons or management data."
+          },
+          "unknown_conditions": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "bot_channel",
+                "student_eligibility",
+                "student_stage"
+              ]
+            },
+            "description": "Facts required for admission that are not yet known, including an unconfigured channel for a bot-enabled group. A provider failure instead returns HTTP 503."
+          },
+          "next_actions": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 7,
+            "items": {
+              "type": "string",
+              "enum": [
+                "bind_qq_onebot",
+                "bind_qq_connect",
+                "verify_student",
+                "submit_password",
+                "contact_group_admin",
+                "refresh"
+              ]
+            },
+            "description": "UI action categories, not authorization grants. Unknown facts suggest refresh. Unsupported stages suggest contacting an administrator rather than repeating verification."
+          },
+          "missing_card_fields": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 7,
+            "items": {
+              "type": "string",
+              "enum": [
+                "school",
+                "grade",
+                "department",
+                "name",
+                "student_id",
+                "gender",
+                "nickname"
+              ]
+            },
+            "description": "Optional card template field keys not yet disclosed or available for this group's card check; never contains field values."
+          },
+          "password_hint": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "Optional hint describing where to locate the dynamic password; present only when requires_password is true and a hint is configured."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "school",
+          "number",
+          "joined",
+          "state",
+          "deadline",
+          "requires_password",
+          "eligibility",
+          "missing_conditions",
+          "unknown_conditions",
+          "next_actions"
+        ]
+      },
+      "MyGroupPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyGroup"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Last returned group ID if another page exists, or empty when exhausted."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "CardPreviewCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "card_preview"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Optional candidate card_template override; uses the group's stored card_template when omitted or empty."
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Read-only management command; previews expected card rendering and missing profile fields without queuing bot actions."
+      },
+      "CancelActionCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "cancel_action"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; cancels a pending bot action without affecting executing or unknown actions."
+      },
+      "RetryActionCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "retry_action"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "kind",
+          "target"
+        ],
+        "description": "Management command; queues a controlled retry for a confirmed failed bot action."
+      },
+      "AuditEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "actor",
+          "action",
+          "target",
+          "result",
+          "time"
+        ]
+      },
+      "AuditPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Opaque cursor for the next scan, or empty when exhausted."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "DirectoryGroup": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Internal group ID."
+          },
+          "school": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "pattern": "^(?:|\\*+[0-9]{4})$",
+            "description": "Masked group number showing at most the final four digits; empty when not recorded."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "",
+              "school",
+              "department",
+              "grade",
+              "course",
+              "club"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "before",
+              "muted",
+              "password"
+            ]
+          },
+          "require_student": {
+            "type": "boolean"
+          },
+          "accept_alumni": {
+            "type": "boolean"
+          },
+          "accept_temporary": {
+            "type": "boolean"
+          },
+          "student_stage_status": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "eligible",
+              "unknown",
+              "alumni_not_accepted",
+              "temporary_not_accepted"
+            ],
+            "description": "How the caller's current student stage matches this group's rules. This field describes student stage only."
+          },
+          "requires_password": {
+            "type": "boolean"
+          },
+          "password_hint": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "Optional hint describing where to locate the dynamic password when requires_password is true."
+          },
+          "joined": {
+            "type": "boolean",
+            "description": "True only when the caller's own membership has been confirmed by the bot."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "",
+              "requested",
+              "awaiting_verification",
+              "grace",
+              "extended",
+              "exempt",
+              "restored",
+              "removal_pending"
+            ],
+            "description": "Caller's own active membership or application state, or empty when none."
+          }
+        },
+        "required": [
+          "id",
+          "school",
+          "name",
+          "number",
+          "category",
+          "description",
+          "mode",
+          "require_student",
+          "accept_alumni",
+          "accept_temporary",
+          "student_stage_status",
+          "requires_password",
+          "joined",
+          "state"
+        ]
+      },
+      "DirectoryGroupPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DirectoryGroup"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Last returned group ID if another visible group exists, or empty when exhausted."
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "BulkItems": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "target",
+            "result"
+          ],
+          "properties": {
+            "target": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "result": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        },
+        "maxItems": 100
+      },
+      "BulkSkippedItem": {
+        "type": "object",
+        "required": [
+          "target",
+          "reason_code",
+          "reason"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "reason_code": {
+            "type": "string",
+            "description": "Stable reason for localization, e.g. not_found (no member record), not_joined, bot_disabled or action_queue_full."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Human-readable explanation in Chinese."
+          }
+        }
+      },
+      "ArchiveEnrollmentSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "platforms",
+          "until"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "platforms": {
+            "type": "array",
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "qq",
+                "onebot"
+              ]
+            }
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "A future cutoff and at least one platform are required when enabling automatic enrollment."
+          }
+        }
+      },
+      "ArchiveSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "automatic_enrollment",
+          "retention_days"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "automatic_enrollment": {
+            "$ref": "#/components/schemas/ArchiveEnrollmentSettings"
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "nullable": true,
+            "description": "Archive retention in days. Null suspends automatic cleanup."
+          }
+        }
+      },
+      "ArchiveSettingsInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expected_revision",
+          "automatic_enrollment",
+          "retention_days"
+        ],
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "automatic_enrollment": {
+            "$ref": "#/components/schemas/ArchiveEnrollmentSettings"
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "nullable": true,
+            "description": "Archive retention in days. Null suspends automatic cleanup."
+          }
+        }
+      },
+      "ArchiveSettingsRead": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "automatic_enrollment",
+          "retention_days",
+          "worker"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "automatic_enrollment": {
+            "$ref": "#/components/schemas/ArchiveEnrollmentSettings"
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "nullable": true,
+            "description": "Archive retention in days. Null suspends automatic cleanup."
+          },
+          "worker": {
+            "$ref": "#/components/schemas/ArchiveWorkerStatus"
+          }
+        }
+      },
+      "ArchiveWorkerAck": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "ArchiveWorkerStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "reported_revision",
+          "reported_at"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "unreported",
+              "awaiting_policy",
+              "behind",
+              "applied",
+              "stale"
+            ]
+          },
+          "reported_revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "reported_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "GovernancePolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nickname_ads",
+          "message_ads",
+          "recall",
+          "clear_card",
+          "revision"
+        ],
+        "properties": {
+          "nickname_ads": {
+            "type": "boolean"
+          },
+          "message_ads": {
+            "type": "boolean"
+          },
+          "recall": {
+            "type": "boolean"
+          },
+          "clear_card": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "nullable": true
+      },
+      "GovernancePolicyInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nickname_ads",
+          "message_ads",
+          "recall",
+          "clear_card",
+          "expected_revision"
+        ],
+        "properties": {
+          "nickname_ads": {
+            "type": "boolean"
+          },
+          "message_ads": {
+            "type": "boolean"
+          },
+          "recall": {
+            "type": "boolean"
+          },
+          "clear_card": {
+            "type": "boolean"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740990
+          }
+        }
+      },
+      "GovernancePolicyView": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "configurable",
+          "desired",
+          "applied_revision",
+          "state",
+          "clear_card_available",
+          "local"
+        ],
+        "properties": {
+          "configurable": {
+            "type": "boolean"
+          },
+          "desired": {
+            "$ref": "#/components/schemas/GovernancePolicy"
+          },
+          "applied_revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "local",
+              "pending",
+              "applied",
+              "stale"
+            ]
+          },
+          "clear_card_available": {
+            "type": "boolean"
+          },
+          "local": {
+            "$ref": "#/components/schemas/GovernanceFlags"
+          }
+        }
+      },
+      "GovernanceTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "bot",
+          "group"
+        ],
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "qq",
+              "onebot"
+            ]
+          },
+          "bot": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 32,
+            "pattern": "^[1-9][0-9]{4,31}$"
+          },
+          "group": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 32
+          }
+        },
+        "nullable": true
+      },
+      "GovernanceWorkerSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "desired",
+          "policy_id"
+        ],
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/GovernanceTarget"
+          },
+          "desired": {
+            "$ref": "#/components/schemas/GovernancePolicy"
+          },
+          "policy_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque identity of this group and its registered physical target. Compare revisions only within this identity.",
+            "nullable": true
+          }
+        }
+      },
+      "GovernanceWorkerAck": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "policy_id"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "local": {
+            "$ref": "#/components/schemas/GovernanceFlags"
+          },
+          "policy_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque identity of this group and its registered physical target. Compare revisions only within this identity."
+          }
+        }
+      },
+      "GovernanceFlags": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nickname_ads",
+          "message_ads",
+          "recall",
+          "clear_card"
+        ],
+        "properties": {
+          "nickname_ads": {
+            "type": "boolean"
+          },
+          "message_ads": {
+            "type": "boolean"
+          },
+          "recall": {
+            "type": "boolean"
+          },
+          "clear_card": {
+            "type": "boolean"
+          }
+        },
+        "nullable": true
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "repository": "StuHelper/stuhelper-storage",
+  "revision": "d389970046da58181b32aa06ad8bf3a99b403fdd",
+  "version": "0.2.1",
+  "files": {
+    "contracts/storage.openapi.json": "contracts/storage.openapi.json",
+    "sdk/storage.gen.ts": "src/generated/storage.gen.ts"
+  },
+  "sha256": {
+    "contracts/storage.openapi.json": "99c29d463ede901e1503e52e570907779792c05bfcc39d4154235853d1d9ce94",
+    "src/generated/storage.gen.ts": "d0231a1635d8d2d04a2e9a00a85365dceb1e0c02ed9660ed5fb772a1e8e5cb64"
+  }
+}

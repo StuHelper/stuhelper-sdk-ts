@@ -1,0 +1,15 @@
+{
+  "repository": "StuHelper/stuhelper-platform",
+  "revision": "3108fe90592eb14489f80c35628fc77285dd7140",
+  "version": "0.2.1",
+  "files": {
+    "contracts/platform.openapi.yaml": "contracts/platform.openapi.yaml",
+    "sdk/platform.gen.ts": "src/generated/platform.gen.ts",
+    "contracts/client-cases.json": "contracts/client-cases.json"
+  },
+  "sha256": {
+    "contracts/platform.openapi.yaml": "ac3f4061b43c99a023e6109895610c28c641440bb1b690b2701df7a263c789c7",
+    "src/generated/platform.gen.ts": "c7fb4286654ded548747550acdef8912d28d3ad0a5df0567e594675ef653108e",
+    "contracts/client-cases.json": "a7da8581b543ba598e2ee60b7955898e302278da025299b8f3078b0a97a36c55"
+  }
+}

@@ -17,8 +17,10 @@ StuHelper 跨端共享的 TypeScript 接口 SDK，供 `stuhelper-web`、`stuhelp
 - `@stuhelper/sdk/mutation`：带 `Idempotency-Key` 锁定的幂等写入防重状态管理。
 - `@stuhelper/sdk/guard`：`403 challenge_required` 请求队列挂起、验证码通行证回调与自动重放。
 - `@stuhelper/sdk/batch`：基于 `@yornaath/batshit` 的课程、教师、学院与用户摘要批量查询合并。
-- `@stuhelper/sdk/transport`：环境无关 `Transport` 与 `openapi-fetch` 封装，以及 `transport/browser`（同源 Cookie + CSRF）和 `transport/wechat`（`wx.request` + Bearer）适配器。
-- `@stuhelper/sdk/capabilities` / `session` / `academic` / `resources` / `favorites` / `legal` / `notifications` / `verification` / `admin`：按业务域划分的接口调用方法与 QueryKey 构造函数。
+- `@stuhelper/sdk/query-keys`：顶层绑定 `[principalId, schoolId, domain, ...]` 的 QueryKey 工厂、分层 `staleTime` 与作用域缓存清空辅助。
+- `@stuhelper/sdk/transport`：环境无关 `Transport`、`EtagMemoryCache` 与 `openapi-fetch` 封装，以及 `transport/browser`（同源 Cookie + CSRF）和 `transport/wechat`（`wx.request` + Bearer + `X-Guard-Pass`）适配器。
+- `@stuhelper/sdk/domains/*` 与 `@stuhelper/sdk/generated/*`：全 24 份后端 OpenAPI 契约生成的 TypeScript 类型与按域拆分的 `openapi-fetch` 客户端（`platform`、`session`、`legal`、`catalog`、`reviews`、`resources`、`media`、`storage`、`verification`、`profiles`、`favorites`、`notifications`、`search`、`groups`、`billing`、`open-platform`、`guard`、`moderation`、`admin`）。
+- `@stuhelper/sdk/capabilities` / `session` / `academic` / `resources` / `favorites` / `legal` / `notifications` / `verification`：轻量化跨端客户端与状态机封装。
 
 ## 常用命令
 

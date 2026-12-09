@@ -1,0 +1,13 @@
+{
+  "repository": "StuHelper/stuhelper-services",
+  "revision": "72ee19ff3f2e15f19be26a250294ba0396bec2d3",
+  "version": "0.5.0",
+  "files": {
+    "favorites/contracts/favorites.openapi.json": "contracts/favorites.openapi.json",
+    "favorites/sdk/favorites.gen.ts": "src/generated/favorites.gen.ts"
+  },
+  "sha256": {
+    "contracts/favorites.openapi.json": "a8eaece239153e00202a395130c8075de5ee4a3877a22fc0b401c5a31bf444b4",
+    "src/generated/favorites.gen.ts": "7236545efe8d8ab7025bd7f1a21abd3d6e446029997c6598d42599441b52029d"
+  }
+}

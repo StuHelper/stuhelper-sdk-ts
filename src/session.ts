@@ -173,10 +173,10 @@ export class SessionApi {
     return this.http.json('/api/v1/auth/consent', parseLegalConsentStatus, { signal, timeout: 10_000 })
   }
 
-  acceptDocument(document_id: LegalDocumentId, document: Pick<LegalConsentDocument, 'version' | 'digest'>) {
+  acceptDocument(document_id: LegalDocumentId, doc: Pick<LegalConsentDocument, 'version' | 'digest'>) {
     return this.http.json('/api/v1/auth/consent', parseLegalConsentStatus, {
       method: 'POST',
-      body: { document_id, accepted: true, version: document.version, digest: document.digest },
+      body: { document_id, accepted: true, version: doc.version, digest: doc.digest },
       timeout: 15_000,
     })
   }
@@ -294,6 +294,7 @@ export class SessionMachine {
       this.retryAt = 0
     } catch (error) {
       if (current !== this.generation) return
+      if (error instanceof ApiError && error.code === 'cancelled') return
       if (error instanceof ApiError && error.denied) {
         this.invalidate()
       } else {

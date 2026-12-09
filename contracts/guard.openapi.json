@@ -1,0 +1,3515 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StuHelper Guard",
+    "version": "0.2.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/guard/me/reading-restriction": {
+      "get": {
+        "operationId": "getOwnReadingRestriction",
+        "description": "读取本人最新处置及已保存的最小申诉回执。",
+        "tags": [
+          "guard"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingRestriction"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/me/reading-cases/{id}/appeals": {
+      "post": {
+        "operationId": "submitReadingAppeal",
+        "description": "提交本人处置的申诉。相同幂等键和正文重试仍返回原回执。",
+        "tags": [
+          "guard"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingAppealRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingAppealReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No visible case",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: state, revision or idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/reading-cases": {
+      "get": {
+        "operationId": "listReadingCases",
+        "description": "需要 guard.evidence.read 或 guard.cases.decide。默认返回待复核和已申诉。选中用户后精确筛选案件并在服务端自动记录查询对象。",
+        "tags": [
+          "guard"
+        ],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "description": "服务端返回的不透明游标，最多翻到第 50 页。分页须使用同一管理员及相同筛选条件。"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "resolved"
+              ]
+            }
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 2048,
+              "pattern": "^[A-Za-z0-9_-]+:[A-Za-z0-9_-]+$"
+            },
+            "description": "从后台用户搜索结果中选中的用户，使用结果的内部标识精确筛选。分页时须沿用同一个用户。"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingCasePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/reading-cases/{id}": {
+      "get": {
+        "operationId": "getReadingCase",
+        "description": "需要 guard.evidence.read 或 guard.cases.decide。返回申诉、处置与案件审计。仅 guard.evidence.read 授权的请求可读取脱敏命中证据。网络地址和摘要均不返回。",
+        "tags": [
+          "guard"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingCase"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No visible case",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/reading-cases/{id}/decisions": {
+      "post": {
+        "operationId": "decideReadingCase",
+        "description": "维持或解除处置需要 guard.cases.decide。确认永久禁读还需 guard.cases.permanent，并验证调用方为登记的负责人账号。使用当前修订号与幂等键。",
+        "tags": [
+          "guard"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingCase"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission or CSRF check failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No visible case",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: state, revision or idempotency key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy": {
+      "get": {
+        "operationId": "getGuardPolicy",
+        "description": "需要 guard.view。读取规则与验证码配置的当前发布修订及草稿、自动阈值和影子影响。聚合指标不返回账号标识、网络地址或摘要。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuardPolicyDashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/rules": {
+      "get": {
+        "operationId": "getGuardRulesPolicy",
+        "description": "需要 guard.rules.manage。读取规则及潮汐的当前发布修订及草稿。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesPolicyView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/rules/draft": {
+      "put": {
+        "operationId": "saveGuardRulesDraft",
+        "description": "需要 guard.rules.manage。保存完整规则及潮汐草稿，校验发布修订和当前草稿修订。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRulesDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesPolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/rules/preview": {
+      "post": {
+        "operationId": "previewGuardRulesDraft",
+        "description": "需要 guard.rules.manage。回放最近七天并保存与指定草稿及其基础修订绑定的预览。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewPolicyDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/rules/publish": {
+      "post": {
+        "operationId": "publishGuardRulesDraft",
+        "description": "需要 guard.rules.manage。校验草稿与预览，自动记录操作审计并创建新发布修订。第一期运行仍为影子模式。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPolicyDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesPolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/rules/rollback": {
+      "post": {
+        "operationId": "rollbackGuardRulesPolicy",
+        "description": "需要 guard.rules.manage。校验当前发布修订及回退目标，自动记录操作审计并以历史配置创建新发布修订。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackPolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesPolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/captcha": {
+      "get": {
+        "operationId": "getGuardCaptchaPolicy",
+        "description": "需要 guard.captcha.manage。读取验证码的当前发布修订及草稿。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptchaPolicyView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/captcha/draft": {
+      "put": {
+        "operationId": "saveGuardCaptchaDraft",
+        "description": "需要 guard.captcha.manage。保存完整验证码草稿，校验发布修订和当前草稿修订。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCaptchaDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptchaPolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/captcha/preview": {
+      "post": {
+        "operationId": "previewGuardCaptchaDraft",
+        "description": "需要 guard.captcha.manage。回放最近七天并保存与指定草稿及其基础修订绑定的预览。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewPolicyDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/captcha/publish": {
+      "post": {
+        "operationId": "publishGuardCaptchaDraft",
+        "description": "需要 guard.captcha.manage。校验草稿与预览，自动记录操作审计并创建新发布修订。第一期运行仍为影子模式。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPolicyDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptchaPolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/captcha/rollback": {
+      "post": {
+        "operationId": "rollbackGuardCaptchaPolicy",
+        "description": "需要 guard.captcha.manage。校验当前发布修订及回退目标，自动记录操作审计并以历史配置创建新发布修订。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackPolicyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaptchaPolicyView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或预览不匹配，或幂等键已用于不同命令",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/history": {
+      "get": {
+        "operationId": "listGuardPolicyHistory",
+        "description": "分页读取发布修订历史，按号码从新到旧排列。拥有 guard.view 可读两个范围，拥有 guard.rules.manage 或 guard.captcha.manage 可读各自负责的范围，须传入 lane。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lane",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rules",
+                "captcha"
+              ],
+              "description": "配置范围，省略时返回两个范围。"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64",
+              "description": "上一页最后一条发布修订的号码。"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "单页条数。",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/admin/policy/audit": {
+      "get": {
+        "operationId": "listGuardPolicyAudit",
+        "description": "需要 guard.view。分页读取保存草稿、回放预览、发布与回退的审计，按号码从新到旧排列。",
+        "tags": [
+          "guard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lane",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rules",
+                "captcha"
+              ],
+              "description": "配置范围，省略时返回两个范围。"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "format": "int64",
+              "description": "上一页最后一条审计记录的序号。"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "单页条数。",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyAuditPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求字段或查询参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限或 CSRF 校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "所需依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/guard/challenges/verify": {
+      "post": {
+        "operationId": "verifyGuardChallenge",
+        "summary": "Verify Tencent Captcha challenge ticket and issue a short-lived guard pass",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChallengeVerifyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Guard pass issued (sets Secure HttpOnly SameSite=Lax cookie and returns pass_token for non-cookie clients)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              },
+              "Set-Cookie": {
+                "description": "Sets stuhelper_guard_pass with Secure; HttpOnly; SameSite=Lax.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuardPassReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid challenge payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Challenge invalid, expired, or captcha verification failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Challenge verification already in flight",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Guard service or captcha verifier unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "stuhelper_session"
+      }
+    },
+    "responses": {
+      "ChallengeRequired": {
+        "description": "Access guard requires a Tencent Captcha challenge before replaying the request.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "example": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ChallengeRequiredProblem"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Access guard rate limit exceeded; retry after the indicated delay.",
+        "headers": {
+          "Cache-Control": {
+            "schema": {
+              "type": "string",
+              "example": "no-store"
+            }
+          },
+          "Retry-After": {
+            "description": "Seconds until the rate-limited quota window resets.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/RateLimitedProblem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "subcode": {
+            "type": "string",
+            "description": "稳定的机器可读细分错误。origin_mismatch 表示来源校验失败，stale_revision 表示修订冲突，stale_preview 表示预览与当前草稿不匹配，idempotency_mismatch 表示同一幂等键用于不同命令。"
+          },
+          "field": {
+            "type": "string",
+            "description": "出错的请求字段或参数名称，用于表单焦点定位与 aria-invalid/aria-describedby 无障碍播报。"
+          },
+          "current_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "409 修订号冲突且调用方已通过归属或管理授权校验时返回的服务端当前修订号。",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "ReadingState": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "temporary",
+              "permanent"
+            ]
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "临时禁读的 UTC 结束时间。其他状态省略此字段。"
+          },
+          "appeal_path": {
+            "type": "string",
+            "description": "同源申诉 API 路径。已到期且仍可申诉的最近临时处置可在 clear 状态下返回此字段及 case_id。"
+          }
+        }
+      },
+      "ReadingSuspended": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "state",
+              "case_id",
+              "appeal_path",
+              "until"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "reading_suspended"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "temporary"
+                ]
+              },
+              "case_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "until": {
+                "type": "string",
+                "format": "date-time",
+                "description": "临时禁读必有的 UTC 结束时间。永久禁读省略此字段。"
+              },
+              "appeal_path": {
+                "type": "string",
+                "description": "同源本人案件申诉 API 路径。临时处置到期后仍可用。"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "state",
+              "case_id",
+              "appeal_path"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "reading_suspended"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "permanent"
+                ]
+              },
+              "case_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "appeal_path": {
+                "type": "string",
+                "description": "同源本人案件申诉 API 路径。临时处置到期后仍可用。"
+              }
+            }
+          }
+        ]
+      },
+      "AutomationRequestRejected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "automation_request_rejected"
+            ]
+          }
+        }
+      },
+      "ReadingAppeal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "submitted_at",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "服务端收录此申诉的时间，使用 RFC 3339 UTC 格式。"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "ReadingAppealRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      },
+      "ReadingAppealReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "appeal_id",
+          "submitted_at"
+        ],
+        "properties": {
+          "appeal_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "服务端首次收录此申诉的时间，使用 RFC 3339 UTC 格式。幂等重试返回原时间。"
+          }
+        }
+      },
+      "ReadingDecisionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "expected_revision"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "lift",
+              "uphold",
+              "permanent"
+            ]
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "ReadingEvidenceSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "window",
+          "signal",
+          "coverage"
+        ],
+        "properties": {
+          "window": {
+            "type": "string",
+            "format": "date-time",
+            "description": "此强命中所属五分钟窗口的起始时间，使用 RFC 3339 UTC 格式。"
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "unusual_detail_coverage"
+            ]
+          },
+          "coverage": {
+            "type": "integer",
+            "minimum": 60
+          }
+        }
+      },
+      "ReadingCaseAudit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "at"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "automatic",
+              "inspect",
+              "list",
+              "appeal",
+              "lift",
+              "uphold",
+              "permanent"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "服务端记录此审计操作的时间，使用 RFC 3339 UTC 格式。"
+          },
+          "actor": {
+            "type": "string"
+          }
+        }
+      },
+      "ReadingCase": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "stage",
+          "restriction",
+          "created_at",
+          "updated_at",
+          "allowed_actions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "awaiting_review",
+              "appealed",
+              "resolved"
+            ]
+          },
+          "restriction": {
+            "$ref": "#/components/schemas/ReadingState"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "服务端建立此复核案件的时间，使用 RFC 3339 UTC 格式。"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "此案件最近一次状态或修订变更的时间，使用 RFC 3339 UTC 格式。"
+          },
+          "allowed_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lift",
+                "uphold",
+                "permanent"
+              ]
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingEvidenceSummary"
+            }
+          },
+          "appeal": {
+            "$ref": "#/components/schemas/ReadingAppeal"
+          },
+          "audit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingCaseAudit"
+            }
+          }
+        }
+      },
+      "ReadingCasePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingCase"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      },
+      "ReadingRestriction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "temporary",
+              "permanent"
+            ]
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "临时禁读的 UTC 结束时间。其他状态省略此字段。"
+          },
+          "appeal_path": {
+            "type": "string",
+            "description": "允许提交本人案件申诉时提供的同源 API 路径。"
+          },
+          "case_stage": {
+            "type": "string",
+            "enum": [
+              "awaiting_review",
+              "appealed",
+              "resolved"
+            ]
+          },
+          "appeal": {
+            "$ref": "#/components/schemas/ReadingAppealReceipt"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "description": "本人最新处置摘要。优先显示当前有效处置，否则显示最近案件。申诉可提交时提供 appeal_path。"
+      },
+      "ReadingCategory": {
+        "type": "string",
+        "enum": [
+          "catalog.list",
+          "catalog.detail",
+          "teacher.list",
+          "teacher.detail",
+          "review.read",
+          "resource.meta",
+          "resource.download",
+          "search"
+        ],
+        "description": "受保护读取类别。"
+      },
+      "RuleKind": {
+        "type": "string",
+        "enum": [
+          "quota",
+          "script",
+          "coverage",
+          "network",
+          "download_bytes",
+          "download_repeats",
+          "download_connections"
+        ],
+        "description": "守卫规则类型。"
+      },
+      "RuleMode": {
+        "type": "string",
+        "enum": [
+          "off",
+          "shadow",
+          "enforce"
+        ],
+        "description": "配置状态。第一期按影子模式执行所有已启用规则。"
+      },
+      "TideMode": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "enrollment",
+          "exams"
+        ],
+        "description": "平时、选课季或期末周。"
+      },
+      "PolicyLane": {
+        "type": "string",
+        "enum": [
+          "rules",
+          "captcha"
+        ],
+        "description": "独立发布的规则配置或验证码配置。"
+      },
+      "ThresholdSource": {
+        "type": "string",
+        "enum": [
+          "automatic",
+          "manual"
+        ],
+        "description": "来自每日计算或管理员手动填写。"
+      },
+      "Disposition": {
+        "type": "string",
+        "enum": [
+          "allow",
+          "rate_limit",
+          "captcha",
+          "suspend"
+        ],
+        "description": "放行、额度限制、按同档验证码场景验证或暂停读取。"
+      },
+      "ThresholdConfig": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "window_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "规则用到的统计窗口，单位为秒。"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ThresholdSource"
+          },
+          "manual_value": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "maximum": 1000000000000000,
+            "description": "以该规则的计量单位表示的非零整数。下载字节规则以字节计。"
+          },
+          "auto_min": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "maximum": 1000000000000000,
+            "description": "以该规则的计量单位表示的非零整数。下载字节规则以字节计。"
+          },
+          "auto_max": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "maximum": 1000000000000000,
+            "description": "以该规则的计量单位表示的非零整数。下载字节规则以字节计。"
+          }
+        },
+        "description": "手动来源需要填写手动值。自动值始终限制在设定区间内。",
+        "required": [
+          "window_seconds",
+          "source",
+          "auto_min",
+          "auto_max"
+        ]
+      },
+      "RuleCategoryPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ReadingCategory"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/RuleMode"
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThresholdConfig"
+            },
+            "maxItems": 3
+          }
+        },
+        "description": "每条规则在每个读取类别的状态及可配置统计窗口。",
+        "required": [
+          "rule",
+          "category",
+          "mode",
+          "thresholds"
+        ]
+      },
+      "LevelCategoryPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "description": "风险等级，0 至 4 分别对应 L0 至 L4。"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ReadingCategory"
+          },
+          "action": {
+            "$ref": "#/components/schemas/Disposition"
+          }
+        },
+        "description": "读取类别与风险等级的处置映射。验证码处置引用相同等级的独立配置，仅用于 L1 至 L3。",
+        "required": [
+          "level",
+          "category",
+          "action"
+        ]
+      },
+      "TidePolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReadingCategory"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/TideMode"
+          },
+          "multiplier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "潮汐开始时间（含）。使用 RFC 3339 时间戳。"
+          },
+          "end_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "潮汐结束时间（不含）。使用 RFC 3339 时间戳。"
+          }
+        },
+        "description": "选课季和期末周需要同时配置起止时间。平时倍率为 1。",
+        "required": [
+          "category",
+          "mode",
+          "multiplier"
+        ]
+      },
+      "SignalPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "decay_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "风险信号衰减时间，单位为秒。"
+          }
+        },
+        "required": [
+          "rule",
+          "weight",
+          "decay_seconds"
+        ]
+      },
+      "RulesConfiguration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleCategoryPolicy"
+            },
+            "minItems": 56,
+            "maxItems": 56
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelCategoryPolicy"
+            },
+            "minItems": 40,
+            "maxItems": 40
+          },
+          "tides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TidePolicy"
+            },
+            "minItems": 8,
+            "maxItems": 8
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignalPolicy"
+            },
+            "minItems": 7,
+            "maxItems": 7
+          }
+        },
+        "description": "完整规则配置，规则和类别、处置与等级的组合均唯一。",
+        "required": [
+          "rules",
+          "actions",
+          "tides",
+          "signals"
+        ]
+      },
+      "CaptchaScene": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "description": "验证码风险等级，1 至 3 分别对应 L1 至 L3。"
+          },
+          "scene_id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 64,
+            "description": "场景标识。空字符串表示尚未配置。",
+            "pattern": "^[A-Za-z0-9_-]*$"
+          }
+        },
+        "required": [
+          "level",
+          "scene_id"
+        ]
+      },
+      "CaptchaCategory": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReadingCategory"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "配置此读取类别使用验证码。"
+          }
+        },
+        "required": [
+          "category",
+          "enabled"
+        ]
+      },
+      "CaptchaConfiguration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "配置全局开关。第一期运行时保持关闭。"
+          },
+          "emergency_quota_only": {
+            "type": "boolean",
+            "description": "应急状态下把 L1 和 L2 降级为纯额度限制。"
+          },
+          "scenes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptchaScene"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptchaCategory"
+            },
+            "minItems": 8,
+            "maxItems": 8
+          }
+        },
+        "description": "验证码配置独立保存与发布，第一期不调用验证码供应商。",
+        "required": [
+          "enabled",
+          "emergency_quota_only",
+          "scenes",
+          "categories"
+        ]
+      },
+      "ThresholdKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReadingCategory"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/RuleKind"
+          },
+          "window_seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "规则用到的统计窗口，单位为秒。"
+          }
+        },
+        "required": [
+          "category",
+          "rule",
+          "window_seconds"
+        ]
+      },
+      "ThresholdCalculation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ThresholdKey"
+          },
+          "tide": {
+            "type": "boolean",
+            "description": "是否为潮汐期样本。"
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "计算方法，包括所用高分位与余量。"
+          },
+          "sample_start_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "样本窗口的起点（含）。使用 RFC 3339 时间戳。"
+          },
+          "sample_end_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "样本窗口的终点（不含）。使用 RFC 3339 时间戳。"
+          },
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "上次计算时间。使用 RFC 3339 时间戳。"
+          },
+          "sample_count": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "参与计算的正常账号样本数。"
+          },
+          "quantile_value": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "计算所用的原始分位值。样本不足时可省略。"
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "经过余量计算和上下限限制的有效阈值。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "calculated",
+              "insufficient_samples"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "tide",
+          "method",
+          "sample_start_at",
+          "sample_end_at",
+          "calculated_at",
+          "sample_count",
+          "value",
+          "status"
+        ]
+      },
+      "ShadowRuleImpact": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ThresholdKey"
+          },
+          "shadow_hits": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "affected_accounts": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "affected_requests": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          }
+        },
+        "description": "影子命中数与假设生效时受影响的账号数、请求数。仅返回汇总。",
+        "required": [
+          "key",
+          "shadow_hits",
+          "affected_accounts",
+          "affected_requests"
+        ]
+      },
+      "CaptchaUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "验证码调用次数。第一期为 0。"
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "供应商返回的剩余次数。第一期省略。"
+          }
+        },
+        "required": [
+          "calls"
+        ]
+      },
+      "GuardPolicyDashboard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rules": {
+                "$ref": "#/components/schemas/RulesRevision"
+              },
+              "captcha": {
+                "$ref": "#/components/schemas/CaptchaRevision"
+              }
+            },
+            "required": [
+              "rules",
+              "captcha"
+            ]
+          },
+          "drafts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rules": {
+                "$ref": "#/components/schemas/RulesDraft"
+              },
+              "captcha": {
+                "$ref": "#/components/schemas/CaptchaDraft"
+              }
+            }
+          },
+          "auto_thresholds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThresholdCalculation"
+            }
+          },
+          "shadow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShadowRuleImpact"
+            }
+          },
+          "captcha_usage": {
+            "$ref": "#/components/schemas/CaptchaUsage"
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rules_shadow_only": {
+                "type": "boolean",
+                "description": "第一期固定为 true。"
+              },
+              "captcha_enabled": {
+                "type": "boolean",
+                "description": "第一期固定为 false。"
+              }
+            },
+            "required": [
+              "rules_shadow_only",
+              "captcha_enabled"
+            ]
+          },
+          "access": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "rules_manage": {
+                "type": "boolean"
+              },
+              "captcha_manage": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "rules_manage",
+              "captcha_manage"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "drafts",
+          "auto_thresholds",
+          "shadow",
+          "captcha_usage",
+          "runtime",
+          "access"
+        ]
+      },
+      "PreviewPolicyDraftRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "draft_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          }
+        },
+        "required": [
+          "draft_revision"
+        ]
+      },
+      "PublishPolicyDraftRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "draft_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "preview_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "draft_revision",
+          "preview_id"
+        ]
+      },
+      "RollbackPolicyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "target_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "target_revision"
+        ]
+      },
+      "PolicyPreviewLevel": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "description": "风险等级，0 至 4 分别对应 L0 至 L4。"
+          },
+          "accounts": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "level",
+          "accounts"
+        ]
+      },
+      "PolicyPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "draft_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "sample_start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "七天回放区间的开始（含）。使用 RFC 3339 时间戳。"
+          },
+          "sample_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "七天回放区间的结束（不含）。使用 RFC 3339 时间戳。"
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyPreviewLevel"
+            },
+            "minItems": 5,
+            "maxItems": 5
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShadowRuleImpact"
+            }
+          }
+        },
+        "description": "回放拟发布的配置。账号数按账号的最高触发等级去重。",
+        "required": [
+          "id",
+          "draft_revision",
+          "base_revision",
+          "sample_start",
+          "sample_end",
+          "levels",
+          "rules"
+        ]
+      },
+      "PolicyHistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "lane": {
+            "$ref": "#/components/schemas/PolicyLane"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "修订发布时间。使用 RFC 3339 时间戳。"
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "lane",
+          "revision",
+          "published_at",
+          "actor"
+        ]
+      },
+      "PolicyHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyHistoryEntry"
+            },
+            "maxItems": 100
+          },
+          "next_before": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "PolicyAuditEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          },
+          "lane": {
+            "$ref": "#/components/schemas/PolicyLane"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "save_draft",
+              "preview",
+              "publish",
+              "rollback"
+            ]
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "审计记录生成时间。使用 RFC 3339 时间戳。"
+          }
+        },
+        "required": [
+          "sequence",
+          "lane",
+          "revision",
+          "action",
+          "actor",
+          "recorded_at"
+        ]
+      },
+      "PolicyAuditPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyAuditEntry"
+            },
+            "maxItems": 100
+          },
+          "next_before": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RulesRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "修订发布时间。使用 RFC 3339 时间戳。"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/RulesConfiguration"
+          }
+        },
+        "required": [
+          "revision",
+          "published_at",
+          "configuration"
+        ]
+      },
+      "RulesDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "草稿保存时间。使用 RFC 3339 时间戳。"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/RulesConfiguration"
+          }
+        },
+        "required": [
+          "revision",
+          "base_revision",
+          "updated_at",
+          "configuration"
+        ]
+      },
+      "RulesPolicyView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "$ref": "#/components/schemas/RulesRevision"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/RulesDraft"
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "SaveRulesDraftRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "expected_draft_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "当前草稿修订。缺省或 0 表示尚无草稿。"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/RulesConfiguration"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "configuration"
+        ]
+      },
+      "CaptchaRevision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "修订发布时间。使用 RFC 3339 时间戳。"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/CaptchaConfiguration"
+          }
+        },
+        "required": [
+          "revision",
+          "published_at",
+          "configuration"
+        ]
+      },
+      "CaptchaDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "草稿保存时间。使用 RFC 3339 时间戳。"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/CaptchaConfiguration"
+          }
+        },
+        "required": [
+          "revision",
+          "base_revision",
+          "updated_at",
+          "configuration"
+        ]
+      },
+      "CaptchaPolicyView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "$ref": "#/components/schemas/CaptchaRevision"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/CaptchaDraft"
+          }
+        },
+        "required": [
+          "active"
+        ]
+      },
+      "SaveCaptchaDraftRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "format": "int64",
+            "description": "修订号。"
+          },
+          "expected_draft_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64",
+            "description": "当前草稿修订。缺省或 0 表示尚无草稿。"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/CaptchaConfiguration"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "configuration"
+        ]
+      },
+      "ChallengeVerifyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nonce",
+          "ticket",
+          "randstr"
+        ],
+        "properties": {
+          "nonce": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ticket": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "randstr": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      },
+      "GuardPassReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pass_token",
+          "expires_at",
+          "remaining_quota"
+        ],
+        "properties": {
+          "pass_token": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "remaining_quota": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "ChallengeInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nonce",
+          "provider",
+          "level",
+          "captcha_app_id",
+          "category",
+          "expires_at"
+        ],
+        "properties": {
+          "nonce": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "tencent_captcha"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "L1",
+              "L2",
+              "L3"
+            ]
+          },
+          "captcha_app_id": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ChallengeRequiredProblem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "subcode",
+          "request_id",
+          "challenge"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              403
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "forbidden"
+            ]
+          },
+          "subcode": {
+            "type": "string",
+            "enum": [
+              "challenge_required"
+            ]
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "challenge": {
+            "$ref": "#/components/schemas/ChallengeInfo"
+          }
+        }
+      },
+      "RateLimitedProblem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "retry_after_seconds",
+          "retry_at",
+          "request_id"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              429
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "rate_limited"
+            ]
+          },
+          "retry_after_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "retry_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3015 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StuHelper open platform",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/api/v1/open-platform/apps": {
+      "post": {
+        "operationId": "createApplication",
+        "description": "申请不授予任何业务权限。最多保留 100 个本人应用。回调 URL 精确匹配，HTTPS 且无片段。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      },
+      "get": {
+        "operationId": "listOwnApplications",
+        "description": "",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Applications"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/admin/apps": {
+      "get": {
+        "operationId": "listApplications",
+        "description": "按更新时间与标识降序分页，支持按审批状态和申请人账号筛选。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminApplications"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "description": "按应用审批状态筛选。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "changes_requested",
+                "active",
+                "suspended"
+              ]
+            }
+          },
+          {
+            "name": "owner",
+            "in": "query",
+            "description": "按开发者账号标识精确筛选。",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/admin/apps/{id}": {
+      "get": {
+        "operationId": "getAdminApplication",
+        "description": "管理员查看单个应用详情，包含申请人、最近更新时间、上次审核人与当前有效用户授权数。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "身份或令牌无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在或不属于本人",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "修订或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "调用配额用尽",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/apps/{id}": {
+      "get": {
+        "operationId": "getOwnApplication",
+        "description": "",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/apps/{id}/submit": {
+      "post": {
+        "operationId": "resubmitApplication",
+        "description": "仅待审（pending）或需要修改（changes_requested）的应用可重新提交，修改后重新审批。管理员停用和开发者主动归档的应用无法重新提交。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/admin/apps/{id}/review": {
+      "post": {
+        "operationId": "reviewApplication",
+        "description": "批准时提交申请范围的非空子集和批准策略。要求修改或停用时提交空范围并省略策略。每次管理变更使旧授权失效，通知分页处理。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/apps/{id}/credential": {
+      "post": {
+        "operationId": "rotateClientCredential",
+        "description": "只向首次成功调用返回随机凭据，数据库只存哈希。相同幂等键重试返回 retrievable=false；丢失凭据时读取当前修订并以新键轮换。轮换后的凭据可查询撤回通知，即使应用已停用；不能恢复业务权限。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/consents": {
+      "post": {
+        "operationId": "prepareConsent",
+        "description": "登录用户创建 5 分钟有效的授权请求。服务端绑定本人、应用修订、精确回调、state、范围、PKCE S256，以及授权请求创建时现有有效的范围和到期时间。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/consents/{id}": {
+      "get": {
+        "operationId": "getConsent",
+        "description": "返回创建授权请求时保存的同意信息，包括当时已有的有效范围和到期时间。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Consent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/consents/{id}/decision": {
+      "post": {
+        "operationId": "decideConsent",
+        "description": "同意或拒绝请求。确认时现有有效范围或到期时间已变化，返回 consent_grant_changed 并要求重新创建请求。返回包含 code 或 access_denied 及 state/iss 的回调 URL，客户端必须校验。重试不产生第二份授权。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentDecision"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/token": {
+      "post": {
+        "operationId": "exchangeCode",
+        "description": "授权码单次使用，有效 60 秒。机密服务端（confidential）使用 HTTP Basic 凭据和 PKCE S256；原生公有端（public）仅使用 client_id 和 PKCE S256。请求携带 Origin 时返回 403，交换结果不明时重新发起授权。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/OAuthBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/OAuthUnauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/OAuthForbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/OAuthNotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/OAuthConflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/OAuthQuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/OAuthUnavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/open-platform/grants": {
+      "get": {
+        "operationId": "listOwnGrants",
+        "description": "默认按有效授权在前、最近更新时间与标识降序分页，可按 state 筛选有效或已失效授权。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Grants"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "description": "按当前有效状态筛选授权列表。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/grants/{id}/revoke": {
+      "post": {
+        "operationId": "revokeScopes",
+        "description": "撤回指定范围或整单活跃授权（设置 revoke_all 为 true 或省略 scopes），立即使旧令牌失效。仍保留的范围可重新发起授权取得新令牌。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Grant"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/apps/{id}/notices": {
+      "get": {
+        "operationId": "listNotices",
+        "description": "使用应用 HTTP Basic 凭据或开发者会话读取。查询记录 seen_at，不能据此认定已完成删除。支持 pending_ack 筛选尚未提交删除或法定保留声明的通知。停用或归档后仍可查询；分页最多 100 条。",
+        "security": [
+          {
+            "clientCredential": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notices"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pending_ack",
+            "in": "query",
+            "description": "为 true 时仅返回尚未回报 deleted 或 retention_exception 的通知。",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageAfter"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimit"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/apps/{id}/archive": {
+      "post": {
+        "operationId": "archiveApplication",
+        "description": "开发者主动停用并归档本人应用，立即终止已有授权；归档满 12 个月后随数据保留任务清理并释放本人应用数量配额。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "身份或令牌无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在或不属于本人",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "修订或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "调用配额用尽",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Revision"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/admin/notices/overdue": {
+      "get": {
+        "operationId": "listOverdueNoticeApplications",
+        "description": "管理后台巡检超过约定天数仍未提交 deleted 或 retention_exception 回执的应用列表，按最早逾期通知时间升序分页。",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverdueNoticeApplications"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "输入无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "身份或令牌无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "权限不足",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "对象不存在或不属于本人",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "修订或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "调用配额用尽",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "older_than_days",
+            "in": "query",
+            "description": "判定为逾期的最小天数。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365,
+              "default": 7
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/apps/{id}/notices/{notice_id}/ack": {
+      "post": {
+        "operationId": "acknowledgeNotice",
+        "description": "应用凭据或本人开发者会话回报 received/deleted/retention_exception。记录第三方声明，保留理由，不证明第三方实际删除。",
+        "security": [
+          {
+            "clientCredential": []
+          },
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notice"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Acknowledgement"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/NoticeIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ]
+      }
+    },
+    "/api/v1/open-platform/data/{scope}": {
+      "get": {
+        "operationId": "readAuthorizedData",
+        "x-stuhelper-guard-scopes": {
+          "catalog": "catalog.list",
+          "public_reviews": "review.read"
+        },
+        "description": "原生端和服务端使用令牌读取所属用户的单一获准范围。请求携带 Origin 时返回 403。每次读取前后检查应用、授权、期限与账号状态。目录和公开评价检查当前内容准入，通过后按授权所有者计入对应风控读取类别。按 UTC 日计应用配额，授权后的尝试含提供方失败均计入。缺失可信来源返回 503。",
+        "security": [
+          {
+            "businessToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "headers": {
+              "X-RateLimit-Limit": {
+                "description": "应用当日 UTC 调用配额上限。",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "X-RateLimit-Remaining": {
+                "description": "应用当日 UTC 剩余调用配额。",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Data"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/QuotaExceeded"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "按单个对象 ID 精确读取详情；仅适用于 catalog 与 public_reviews 范围，其他范围传入返回 400。"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "按对象类别过滤（如目录的 course/teacher，评价的 course/mentor）；仅适用于 catalog 与 public_reviews 范围。"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "关键词搜索词；仅适用于 catalog 范围，其他范围传入返回 400。"
+          },
+          {
+            "name": "term_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "按学期标识过滤选课排课、目录或课程评价；适用于 schedule、catalog 与 public_reviews 范围。"
+          },
+          {
+            "name": "target_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "description": "按评价目标（课程或教师 ID）过滤公开评价；仅适用于 public_reviews 范围。"
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "description": "数据列表分页游标；仅适用于 schedule、catalog 与 public_reviews 列表查询，单对象范围禁止传入。"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": "数据列表单页条数上限（1–100，默认 50）；仅适用于 schedule、catalog 与 public_reviews 列表查询，单对象范围禁止传入。"
+          },
+          {
+            "$ref": "#/components/parameters/ScopePath"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "StuHelper 用户会话"
+      },
+      "businessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "本开放平台发行的短期业务访问令牌"
+      },
+      "clientCredential": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    },
+    "schemas": {
+      "Scope": {
+        "type": "string",
+        "enum": [
+          "student_status",
+          "schools",
+          "qq_binding_status",
+          "qq_binding_details",
+          "profile",
+          "schedule",
+          "catalog",
+          "public_reviews"
+        ],
+        "description": "QQ binding status and QQ binding details are separately requested, approved and consented scopes. Status returns only bound; details returns bound and the bound number. Neither scope implies the other."
+      },
+      "ProblemReason": {
+        "type": "string",
+        "description": "机器可读的细分错误原因码，用于多语言界面展示精准恢复指引。",
+        "enum": [
+          "consent_expired",
+          "consent_already_decided",
+          "consent_grant_changed",
+          "application_revision_changed",
+          "revision_mismatch",
+          "idempotency_conflict",
+          "application_limit_reached",
+          "pending_consent_limit_reached",
+          "state_conflict",
+          "content_admission_denied",
+          "scope_not_authorized",
+          "account_closed",
+          "application_inactive",
+          "redirect_uri_mismatch",
+          "browser_client_unsupported",
+          "admin_required",
+          "daily_quota_exceeded",
+          "rate_limit_exceeded"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ProblemReason"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "Policy": {
+        "type": "object",
+        "description": "当前应用策略。未设置审批策略时，各字段显示为零。",
+        "additionalProperties": false,
+        "properties": {
+          "grant_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31536000
+          },
+          "token_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600
+          },
+          "daily_quota": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "grant_seconds",
+          "token_seconds",
+          "daily_quota"
+        ]
+      },
+      "ApprovalPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grant_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 31536000,
+            "description": "自用户确认起应用整个授权的有效期，精确到秒。"
+          },
+          "token_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 3600,
+            "description": "兼容输入及未启用平台配置中心时的回退访问令牌有效期（秒）。启用统一配置中心后，签发令牌实际采用全局策略 open-platform.access_token_ttl_seconds，并受用户授权到期时间上界约束。"
+          },
+          "daily_quota": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000,
+            "description": "每 UTC 日的数据读取次数上限。"
+          }
+        },
+        "required": [
+          "grant_seconds",
+          "token_seconds",
+          "daily_quota"
+        ]
+      },
+      "ClientType": {
+        "type": "string",
+        "description": "public 为只使用 PKCE S256 的原生端，confidential 为另用 HTTP Basic 应用凭据的机密服务端。",
+        "enum": [
+          "public",
+          "confidential"
+        ]
+      },
+      "ApplicationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "redirect_uris": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "client_type": {
+            "$ref": "#/components/schemas/ClientType"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "redirect_uris",
+          "requested_scopes",
+          "client_type"
+        ]
+      },
+      "Application": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "redirect_uris": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "approved_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "client_type": {
+            "$ref": "#/components/schemas/ClientType"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "changes_requested",
+              "active",
+              "suspended"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "应用的历史审核说明或系统状态说明。"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credential_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "quota_used": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "应用在当前 UTC 日已消耗的数据读取配额；查看本人单应用详情时返回。"
+          },
+          "archived_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "开发者主动归档应用的时间；归档满 12 个月后随数据保留清理释放配额。"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "redirect_uris",
+          "requested_scopes",
+          "approved_scopes",
+          "client_type",
+          "state",
+          "note",
+          "revision",
+          "credential_revision",
+          "policy",
+          "created_at"
+        ]
+      },
+      "ReviewInput": {
+        "type": "object",
+        "description": "批准时提交策略和至少一个申请范围。要求修改或停用时提交空范围。系统自动记录审核决定。",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "changes_requested",
+              "suspend"
+            ]
+          },
+          "approved_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "policy": {
+            "$ref": "#/components/schemas/ApprovalPolicy"
+          }
+        },
+        "required": [
+          "revision",
+          "decision",
+          "approved_scopes"
+        ]
+      },
+      "Revision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "Credential": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "client_secret": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "retrievable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "app_id",
+          "revision",
+          "retrievable"
+        ]
+      },
+      "ConsentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "state": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 512
+          },
+          "scope": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "code_challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "code_challenge_method": {
+            "type": "string",
+            "enum": [
+              "S256"
+            ]
+          }
+        },
+        "required": [
+          "client_id",
+          "redirect_uri",
+          "state",
+          "scope",
+          "code_challenge",
+          "code_challenge_method"
+        ]
+      },
+      "Consent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "application": {
+            "$ref": "#/components/schemas/ConsentApplication"
+          },
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "qq_tiers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "binding_status",
+                "binding_status_and_number"
+              ]
+            },
+            "maxItems": 2,
+            "uniqueItems": true,
+            "description": "Requested QQ disclosure tiers shown on the consent page; empty when no QQ scope is requested."
+          },
+          "active_granted_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8,
+            "uniqueItems": true,
+            "description": "创建授权请求时，当前用户对该应用仍有效的已授权范围。无有效授权时为空数组。"
+          },
+          "active_grant_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建请求时的有效授权到期时间。无有效授权时省略。"
+          }
+        },
+        "required": [
+          "id",
+          "application",
+          "requested_scopes",
+          "active_granted_scopes",
+          "redirect_uri",
+          "expires_at",
+          "qq_tiers"
+        ]
+      },
+      "ConsentDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "deny"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "replace"
+            ],
+            "default": "merge",
+            "description": "merge 将页面展示的有效既有范围与本次勾选范围合并。replace 仅保留本次勾选的已展示范围，并对移除范围生成停止使用通知。两种方式都从确认时起按应用授权时长计算整个最终范围的到期时间。"
+          }
+        },
+        "required": [
+          "decision",
+          "scopes"
+        ]
+      },
+      "AuthorizationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "redirect_uri"
+        ]
+      },
+      "TokenInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "enum": [
+              "authorization_code"
+            ]
+          },
+          "client_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "redirect_uri": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "code_verifier": {
+            "type": "string",
+            "minLength": 43,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "grant_type",
+          "client_id",
+          "redirect_uri",
+          "code",
+          "code_verifier"
+        ]
+      },
+      "Token": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "token_type": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "expires_in": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "scope",
+          "subject"
+        ]
+      },
+      "Grant": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "app_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "app_name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "termination_reason": {
+            "type": "string",
+            "enum": [
+              "user_revoked",
+              "expired",
+              "application_changed",
+              "account_closed"
+            ],
+            "description": "授权已失效时的终止原因；当前有效授权省略该字段。"
+          },
+          "granted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_data_read_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "最近一次向该应用返回业务数据的时间；尚未读取时省略。"
+          }
+        },
+        "required": [
+          "id",
+          "app_id",
+          "app_name",
+          "subject",
+          "scopes",
+          "state",
+          "granted_at",
+          "updated_at",
+          "expires_at",
+          "revision"
+        ]
+      },
+      "RevokeInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "revoke_all": {
+            "type": "boolean",
+            "description": "为 true 时直接撤回整单当前活跃授权，无需传入 scopes。"
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "Notice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "app_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "user_revoked",
+              "consent_changed",
+              "expired",
+              "application_changed",
+              "account_closed"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seen_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acknowledgement": {
+            "type": "string",
+            "description": "received 表示开发者已收到，仍待提交结果。retention_exception 已声明依法保留，之后可以回报 deleted。",
+            "enum": [
+              "received",
+              "deleted",
+              "retention_exception"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "acknowledged_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "app_id",
+          "subject",
+          "scopes",
+          "reason",
+          "created_at",
+          "sequence"
+        ]
+      },
+      "Acknowledgement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "deleted",
+              "retention_exception"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "status",
+          "note"
+        ]
+      },
+      "Applications": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Application"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AdminApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "redirect_uris": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "maxItems": 10
+          },
+          "requested_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8
+          },
+          "approved_scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "maxItems": 8
+          },
+          "client_type": {
+            "$ref": "#/components/schemas/ClientType"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "changes_requested",
+              "active",
+              "suspended"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "credential_revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "active_grants": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "当前仍处于有效期的用户授权数量。"
+          },
+          "reviewed_by": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "最近一次执行审批或停用操作的管理员账号标识。"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "最近一次执行审批或停用操作的时间。"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "name",
+          "purpose",
+          "redirect_uris",
+          "requested_scopes",
+          "approved_scopes",
+          "client_type",
+          "state",
+          "revision",
+          "credential_revision",
+          "policy",
+          "active_grants",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "AdminApplications": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminApplication"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Grants": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grant"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Notices": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "OverdueNoticeApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "app_id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "app_name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "changes_requested",
+              "active",
+              "suspended"
+            ]
+          },
+          "overdue_notices": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "oldest_notice_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "app_id",
+          "app_name",
+          "owner",
+          "state",
+          "overdue_notices",
+          "oldest_notice_at"
+        ]
+      },
+      "OverdueNoticeApplications": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OverdueNoticeApplication"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "StudentStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "evaluated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "verified",
+          "evaluated_at"
+        ]
+      },
+      "School": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "QQBinding": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bound": {
+            "type": "boolean"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 20
+          }
+        },
+        "required": [
+          "bound"
+        ],
+        "description": "bound reflects the QQ Connect and QQ number links. For qq_binding_status, number is omitted. For qq_binding_details, number is returned only if bound and verified by the OneBot code. Missing or faulty trusted sources return 503."
+      },
+      "Profile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "当前应用专属的用户标识，与响应 subject 一致，不返回全局个人主页 ID。"
+          },
+          "nickname": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "bio"
+        ]
+      },
+      "ScheduleItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "course_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "course_name": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "term_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "class_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "meetings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleMeeting"
+            },
+            "maxItems": 100,
+            "description": "该本人选课记录的当前排课，未提供排课时为空，不推断空闲。"
+          }
+        },
+        "required": [
+          "id",
+          "course_id",
+          "course_name",
+          "term_id",
+          "class_id",
+          "fetched_at",
+          "active",
+          "meetings"
+        ]
+      },
+      "CatalogItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "school_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "course_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "term_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "department_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "biography": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "school_id",
+          "name",
+          "revision"
+        ]
+      },
+      "ReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "target_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "term_id": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "评价关联的修读学期标识；导师评价或未指定学期时省略。"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 100000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ratings": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target_id",
+          "body",
+          "created_at",
+          "ratings"
+        ]
+      },
+      "Data": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "subject": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "student_status": {
+            "$ref": "#/components/schemas/StudentStatus"
+          },
+          "schools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/School"
+            },
+            "maxItems": 100
+          },
+          "qq_binding": {
+            "$ref": "#/components/schemas/QQBinding"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleItem"
+            },
+            "maxItems": 100
+          },
+          "catalog": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogItem"
+            },
+            "maxItems": 100
+          },
+          "public_reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "subject",
+          "scope"
+        ]
+      },
+      "OAuthProblem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid_request",
+              "invalid_client",
+              "unauthorized_client",
+              "invalid_grant",
+              "temporarily_unavailable"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ScheduleMeeting": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "time_text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "id",
+          "time_text",
+          "location"
+        ]
+      },
+      "ConsentApplication": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "面向授权同意页展示的应用公开摘要，不暴露开发者管理字段。",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "client_type": {
+            "$ref": "#/components/schemas/ClientType"
+          },
+          "grant_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 31536000
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "client_type",
+          "grant_seconds"
+        ]
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "写操作幂等键；未知结果重试须复用原键，同键不同请求体返回 409。",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "PageAfter": {
+        "name": "after",
+        "in": "query",
+        "description": "上一页返回的游标，省略时从首页开始读取。",
+        "schema": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "PageLimit": {
+        "name": "limit",
+        "in": "query",
+        "description": "单页最多返回条数（1–100，默认 50）。",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 50
+        }
+      },
+      "ResourceIdPath": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "目标资源标识。",
+        "schema": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "NoticeIdPath": {
+        "name": "notice_id",
+        "in": "path",
+        "required": true,
+        "description": "撤回通知标识。",
+        "schema": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "ScopePath": {
+        "name": "scope",
+        "in": "path",
+        "required": true,
+        "description": "请求的单一业务信息范围。",
+        "schema": {
+          "$ref": "#/components/schemas/Scope"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "输入无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Unauthenticated": {
+        "description": "身份或令牌无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "权限不足",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "对象不存在或不属于本人",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "修订或幂等冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "QuotaExceeded": {
+        "description": "日配额用尽或分钟级应用限流触发",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "当 reason 为 rate_limit_exceeded 时为距离令牌桶补充出下一个可用配额的秒数；当触发日配额上限时为距离下一个 UTC 00:00:00 日配额重置窗口的剩余秒数。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "依赖不可用",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "OAuthBadRequest": {
+        "description": "请求或授权码无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      },
+      "OAuthUnauthorized": {
+        "description": "客户端凭据无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      },
+      "OAuthForbidden": {
+        "description": "权限不足",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      },
+      "OAuthNotFound": {
+        "description": "对象不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      },
+      "OAuthConflict": {
+        "description": "状态冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      },
+      "OAuthQuotaExceeded": {
+        "description": "调用配额用尽",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      },
+      "OAuthUnavailable": {
+        "description": "依赖不可用",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OAuthProblem"
+            }
+          }
+        }
+      }
+    }
+  }
+}

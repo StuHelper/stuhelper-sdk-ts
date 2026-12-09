@@ -1,5 +1,7 @@
 import { ApiError } from '../errors.js'
-import type { Transport, TransportRequest, TransportResponse } from './index.js'
+import { guardPassHeader } from '../guard.js'
+import { utf8ByteLength } from '../utf8.js'
+import { defaultErrorLimit, type Transport, type TransportRequest, type TransportResponse } from './index.js'
 
 export interface WechatRequestTask {
   abort?: () => void
@@ -35,10 +37,17 @@ export interface WechatTokenStore {
   clearToken?(): void
 }
 
+export interface WechatGuardPassStore {
+  getPassToken(): string | null | undefined
+  clearPass?(): void
+}
+
 export interface WechatTransportConfig {
   /** Base HTTPS origin of the StuHelper API, e.g. `https://stuhelper.example.edu.cn` (no trailing slash). */
   baseUrl: string
   tokenStore?: WechatTokenStore
+  /** Optional Guard pass token source (or pass GuardChallengeCoordinator directly) for X-Guard-Pass. */
+  guardPassStore?: WechatGuardPassStore
   /** Pass `wx.request` in WeChat Mini Program or a stub in unit tests. */
   request: WechatRequestFn
   defaultHeaders?: Record<string, string>
@@ -60,9 +69,15 @@ function classifyFailure(errMsg?: string): 'cancelled' | 'timeout' | 'network' {
   return 'network'
 }
 
+function hasHeader(headers: Record<string, string>, name: string): boolean {
+  const target = name.toLowerCase()
+  return Object.keys(headers).some((key) => key.toLowerCase() === target)
+}
+
 /**
- * WeChat Mini Program transport using `wx.request` and opaque Bearer session tokens.
- * Never sends browser cookies or CSRF headers.
+ * WeChat Mini Program transport using `wx.request`, opaque Bearer session tokens,
+ * and optional X-Guard-Pass headers. Never sends browser cookies or CSRF headers,
+ * and requires no global TextEncoder/TextDecoder.
  */
 export function createWechatTransport(config: WechatTransportConfig): Transport {
   const base = config.baseUrl.replace(/\/+$/, '')
@@ -70,7 +85,7 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
     throw new ApiError('invalid_input')
   }
 
-  return (req: TransportRequest): Promise<TransportResponse> => {
+  const transport: Transport = (req: TransportRequest): Promise<TransportResponse> => {
     if (req.signal?.aborted) {
       return Promise.reject(new ApiError('cancelled'))
     }
@@ -78,13 +93,19 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
       ...config.defaultHeaders,
       ...req.headers,
     }
-    delete header.Cookie
-    delete header.cookie
-    delete header['X-CSRF-Token']
-    delete header['x-csrf-token']
+    for (const key of Object.keys(header)) {
+      const lower = key.toLowerCase()
+      if (lower === 'cookie' || lower === 'x-csrf-token') {
+        delete header[key]
+      }
+    }
     const token = config.tokenStore?.getToken()
-    if (token && !header.Authorization && !header.authorization) {
+    if (token && !hasHeader(header, 'authorization')) {
       header.Authorization = `Bearer ${token}`
+    }
+    const guardPass = config.guardPassStore?.getPassToken()
+    if (guardPass && !hasHeader(header, guardPassHeader)) {
+      header[guardPassHeader] = guardPass
     }
 
     let data: string | ArrayBuffer | undefined
@@ -120,21 +141,42 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
         data,
         timeout: req.timeoutMs,
         dataType: '其他',
-        responseType: 'text',
+        responseType: req.responseType ?? 'text',
         success(res) {
           if (settled) return
           settled = true
           cleanup()
           const headers = normalizeHeaders(res.header)
+          const isErrorStatus = res.statusCode < 200 || res.statusCode >= 300
+          const limit = isErrorStatus ? defaultErrorLimit : req.maxBytes
+
+          if (res.data instanceof ArrayBuffer) {
+            if (limit !== undefined && res.data.byteLength > limit) {
+              if (isErrorStatus) {
+                resolve({ status: res.statusCode, headers, bytes: new Uint8Array(0), text: '' })
+              } else {
+                reject(new ApiError('capacity_exceeded', false, res.statusCode))
+              }
+              return
+            }
+            resolve({ status: res.statusCode, headers, bytes: new Uint8Array(res.data) })
+            return
+          }
+
           if (typeof res.data === 'string') {
-            if (req.maxBytes !== undefined && res.data.length > req.maxBytes) {
-              reject(new ApiError('capacity_exceeded'))
+            if (limit !== undefined && utf8ByteLength(res.data) > limit) {
+              if (isErrorStatus) {
+                resolve({ status: res.statusCode, headers, text: '' })
+              } else {
+                reject(new ApiError('capacity_exceeded', false, res.statusCode))
+              }
               return
             }
             resolve({ status: res.statusCode, headers, text: res.data })
-          } else {
-            resolve({ status: res.statusCode, headers, json: res.data })
+            return
           }
+
+          resolve({ status: res.statusCode, headers, json: res.data })
         },
         fail(err) {
           if (settled) return
@@ -146,4 +188,7 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
       if (task) handle.task = task
     })
   }
+
+  transport.getScopeKey = () => `wechat:${config.tokenStore?.getToken() ?? ''}`
+  return transport
 }

@@ -1,0 +1,13 @@
+{
+  "repository": "StuHelper/stuhelper-services",
+  "revision": "72ee19ff3f2e15f19be26a250294ba0396bec2d3",
+  "version": "0.5.0",
+  "files": {
+    "search/contracts/search.openapi.json": "contracts/search.openapi.json",
+    "search/sdk/search.gen.ts": "src/generated/search.gen.ts"
+  },
+  "sha256": {
+    "contracts/search.openapi.json": "f2a88781c9fa88bc04e96036a7fbaf5609693628c6fbdc283ddb3d055a9f4b54",
+    "src/generated/search.gen.ts": "0f50e8b5bd37701c3014559ed89a611339fbe4ddb75a9fa6387671608c9291aa"
+  }
+}
