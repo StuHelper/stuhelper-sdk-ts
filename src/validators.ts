@@ -72,11 +72,20 @@ export const policyReasonSchema = v.pipe(
   v.check((value) => utf8ByteLength(value) <= 512, 'reason_too_long'),
 )
 
-export const guardVerifyRequestSchema = v.object({
-  nonce: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
-  ticket: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),
-  randstr: v.pipe(v.string(), v.minLength(1), v.maxLength(256)),
-})
+export const guardClientTypeSchema = v.picklist(['web', 'wechat_miniprogram'])
+
+export const guardVerifyRequestSchema = v.pipe(
+  v.object({
+    nonce: v.pipe(v.string(), v.minLength(1), v.maxLength(128)),
+    ticket: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),
+    randstr: v.optional(v.pipe(v.string(), v.minLength(1), v.maxLength(256))),
+    client_type: v.optional(guardClientTypeSchema),
+  }),
+  v.check(
+    (value) => value.client_type === 'wechat_miniprogram' || (typeof value.randstr === 'string' && value.randstr.length > 0),
+    'randstr_required',
+  ),
+)
 
 export const guardPassReceiptSchema = v.object({
   pass_token: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),

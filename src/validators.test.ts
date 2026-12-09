@@ -55,6 +55,13 @@ describe('Valibot validators', () => {
       ticket: 't_1',
       randstr: '@abc',
     })
+    expect(parseWith(guardVerifyRequestSchema, { nonce: 'chg_2', ticket: 't_mini', client_type: 'wechat_miniprogram' })).toEqual({
+      nonce: 'chg_2',
+      ticket: 't_mini',
+      client_type: 'wechat_miniprogram',
+    })
+    expect(() => parseWith(guardVerifyRequestSchema, { nonce: 'chg_3', ticket: 't_web' })).toThrow(ApiError)
+    expect(() => parseWith(guardVerifyRequestSchema, { nonce: 'chg_4', ticket: 't_web', client_type: 'web' })).toThrow(ApiError)
     expect(parseWith(guardPassReceiptSchema, {
       pass_token: 'gp_123',
       expires_at: '2026-12-09T12:10:00Z',

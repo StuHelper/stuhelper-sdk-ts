@@ -463,4 +463,35 @@ describe('GUARD-REPLAY-01 403 challenge_required suspend and replay coordinator'
     expect(rejected).toHaveLength(1)
     expect((rejected[0] as PromiseRejectedResult).reason).toMatchObject({ code: 'challenge_timeout', status: 403 })
   })
+
+  it('supports wechat_miniprogram captcha proof without randstr and forwards client_type', async () => {
+    const verifyInputs: unknown[] = []
+    const coordinator = createGuardCoordinator({
+      onChallenge: async () => ({ ticket: 't_mini_official', clientType: 'wechat_miniprogram' }),
+      verifyChallenge: async (input) => {
+        verifyInputs.push(input)
+        return {
+          pass_token: 'gp_mini_ok',
+          expires_at: '2099-12-09T12:10:00Z',
+          remaining_quota: 5,
+        }
+      },
+    })
+    const transport: Transport = async (req: TransportRequest): Promise<TransportResponse> => {
+      if (req.headers['X-Guard-Pass'] === 'gp_mini_ok') {
+        return { status: 200, headers: { 'content-type': 'application/json' }, json: { ok: true } }
+      }
+      return { status: 403, headers: { 'content-type': 'application/problem+json' }, json: challenge403Body('chg_mini_1', 'review.read', 'L1') }
+    }
+    const http = new HttpClient(transport, { guard: coordinator })
+    const res = await http.json('/api/v1/reviews/1', (v) => v as { ok: boolean })
+    expect(res.ok).toBe(true)
+    expect(verifyInputs).toEqual([
+      {
+        nonce: 'chg_mini_1',
+        ticket: 't_mini_official',
+        client_type: 'wechat_miniprogram',
+      },
+    ])
+  })
 })

@@ -21,7 +21,7 @@ export function createGuardDomain(options: ApiClientOptions): GuardDomain {
     async verifyChallenge(input, signal) {
       const body = parseWith(guardVerifyRequestSchema, input, 'invalid_input')
       const result = await client.POST('/api/v1/guard/challenges/verify', {
-        body,
+        body: { ...body, client_type: body.client_type ?? 'web' },
         signal,
       })
       const data = unwrapApiResponse(result, { write: true })
