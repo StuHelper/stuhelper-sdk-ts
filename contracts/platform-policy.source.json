@@ -1,0 +1,13 @@
+{
+  "repository": "StuHelper/stuhelper-platform",
+  "revision": "3108fe90592eb14489f80c35628fc77285dd7140",
+  "version": "1.0.0",
+  "files": {
+    "contracts/policy.openapi.json": "contracts/platform-policy.openapi.json",
+    "sdk/policy.gen.ts": "src/generated/platform-policy.gen.ts"
+  },
+  "sha256": {
+    "contracts/platform-policy.openapi.json": "912bbe5d9840eac22bb0b5aeb6e77b195fa13251c79c3a3a9fddb02a23385bb0",
+    "src/generated/platform-policy.gen.ts": "dd72a0dafcff5d36b88d0ee9b929b72e04265167f15961464fb6f60c7b69e943"
+  }
+}

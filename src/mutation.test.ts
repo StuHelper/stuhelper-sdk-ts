@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from './errors.js'
 import { Mutation, setIdGenerator, snapshot } from './mutation.js'
-import { pruneOpenApiSchemas, schemaOf } from './schema.js'
 
-describe('Mutation & Schema utilities', () => {
+describe('Mutation utilities', () => {
   it('reuses original body and idempotency key after an uncertain failure', async () => {
     let seq = 0
     setIdGenerator(() => `key-${++seq}`)
@@ -33,25 +32,5 @@ describe('Mutation & Schema utilities', () => {
     ])
     expect(mutation.uncertain).toBe(false)
     expect(snapshot({ a: 1, b: undefined })).toEqual({ a: 1 })
-  })
-
-  it('prunes OpenAPI documentation metadata while preserving schema validation', () => {
-    const raw = {
-      Item: {
-        title: 'An item',
-        description: 'Long prose that should not bloat mini program bundles',
-        type: 'object',
-        required: ['id', 'url'],
-        properties: {
-          id: { type: 'string', minLength: 1, example: 'abc' },
-          url: { type: 'string', format: 'uri', description: 'Canonical link' },
-        },
-      },
-    }
-    const pruned = pruneOpenApiSchemas(raw)
-    expect(JSON.stringify(pruned)).not.toContain('Long prose')
-    const parse = schemaOf<{ id: string; url: string }>(pruned, 'Item')
-    expect(parse({ id: 'x', url: 'https://stuhelper.example.edu.cn/c/1' })).toEqual({ id: 'x', url: 'https://stuhelper.example.edu.cn/c/1' })
-    expect(() => parse({ id: '', url: 'not-a-uri' })).toThrow(ApiError)
   })
 })

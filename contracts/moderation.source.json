@@ -1,0 +1,13 @@
+{
+  "repository": "StuHelper/stuhelper-services",
+  "revision": "72ee19ff3f2e15f19be26a250294ba0396bec2d3",
+  "version": "0.8.0",
+  "files": {
+    "moderation/contracts/moderation.openapi.json": "contracts/moderation.openapi.json",
+    "moderation/sdk/moderation.gen.ts": "src/generated/moderation.gen.ts"
+  },
+  "sha256": {
+    "contracts/moderation.openapi.json": "341e9eaf0160339a65f6f909ea456068b0b375b676f9a74dc713248a10a89637",
+    "src/generated/moderation.gen.ts": "c11c2934b2d13f3b883de0cee363f182f330eef5c9f510a5779a1ce6359258fd"
+  }
+}

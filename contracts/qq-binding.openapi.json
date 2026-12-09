@@ -1,0 +1,2846 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "StuHelper QQ Binding",
+    "version": "0.10.0"
+  },
+  "paths": {
+    "/api/v1/qq-binding/me": {
+      "get": {
+        "operationId": "getBindings",
+        "description": "返回 QQ 互联、QQ 号码及当前号码绑定方式。本人号码保留前两位和末两位。数字 QQ 号码的所有权标识仅由验证码核验记录提供。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qq-binding/codes": {
+      "post": {
+        "operationId": "createCode",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "网页当前语言。首次发码保存一个受支持语言，仅在此码成功验证及成功请求重放时使用。同幂等键重试保留原语言。缺省时使用适配器提供的偏好。",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "发码成功，目标机器人包含各自的回复开关。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Code"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "该平台机器人未启用（qq_binding_bot_disabled），或依赖暂不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "onebot"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        "description": "验证码模式下发放 OneBot 私聊验证码。"
+      }
+    },
+    "/api/v1/qq-binding/number/manual": {
+      "post": {
+        "operationId": "bindManualNumber",
+        "description": "手填模式下绑定两次输入一致的号码。该记录不提供 QQ 号码所有权证明。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "qq_number",
+                  "confirm_qq_number"
+                ],
+                "properties": {
+                  "qq_number": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 20,
+                    "pattern": "^[1-9][0-9]{4,19}$"
+                  },
+                  "confirm_qq_number": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 20,
+                    "pattern": "^[1-9][0-9]{4,19}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存号码",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "绑定归属、当前修订或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qq-binding/connect/start": {
+      "post": {
+        "operationId": "startConnect",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Authorization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "会话缺失或已失效（qq_binding_unauthenticated）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "同源或 CSRF 校验失败（qq_binding_forbidden），或账号已关闭（qq_binding_account_closed）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "QQ 互联能力关闭（qq_binding_connect_disabled）、配置缺失（qq_binding_connect_unconfigured）或依赖暂不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "offer_profile": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "仅在用户明确同意读取 QQ 昵称与头像以预览时设为 true。同意预览不修改站内资料。"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        "description": "同源 CSRF 校验通过后返回 QQ 授权地址。浏览器在同标签页打开授权地址，QQ 回到 https://stuhelper.com/me/qq/callback。新键使上一未用 state 失效，同键返回原地址。"
+      }
+    },
+    "/api/v1/qq-binding/bot/verify": {
+      "post": {
+        "operationId": "verifyBotCode",
+        "security": [
+          {
+            "serviceBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          },
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "required": false,
+            "description": "适配器提供的用户语言偏好，缺少可用语言时回退简体中文。不参与幂等请求内容比较。",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVerificationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVerificationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVerificationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVerificationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVerificationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotVerificationError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "onebot"
+                    ]
+                  },
+                  "bot_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+                  },
+                  "user_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 16,
+                    "pattern": "^[A-Z2-7]{16}$"
+                  }
+                },
+                "required": [
+                  "platform",
+                  "bot_id",
+                  "user_id",
+                  "code"
+                ]
+              }
+            }
+          }
+        },
+        "description": "经已认证的 OneBot 私聊核验 QQ 号码。"
+      }
+    },
+    "/api/v1/qq-binding/bot/observe-official-member": {
+      "post": {
+        "operationId": "observeOfficialMember",
+        "description": "已认证的官方机器人为纳入服务的群上报腾讯事件中的成员投递地址。只有当前 QQ 互联 OpenID 匹配时才登记地址。回包始终不包含账号信息。",
+        "security": [
+          {
+            "serviceBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "bot_id",
+                  "group_openid",
+                  "member_openid",
+                  "union_openid"
+                ],
+                "properties": {
+                  "bot_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "group_openid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "member_openid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  },
+                  "union_openid": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9_-]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "观察已处理"
+          },
+          "400": {
+            "description": "请求参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qq-binding/admin/accounts/{owner}": {
+      "get": {
+        "operationId": "inspectBindings",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "按账号返回两项状态与修订。启用 Casdoor 同步时，返回单独的 QQ 登录状态。QQ 号码脱敏显示，成功读取记录审计。"
+      }
+    },
+    "/api/v1/qq-binding/admin/conflicts/{conflict_ref}": {
+      "get": {
+        "operationId": "inspectConflict",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conflict_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^QQC-[A-Z2-7]{16}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictInspection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "description": "按归属冲突核查单号查询发起人、当前占用账号及对应槽位修订号，不返回 openid、unionid 或明文 QQ 号；校验管理范围并记录查看审计。"
+      }
+    },
+    "/api/v1/qq-binding/admin/accounts/{owner}/release": {
+      "post": {
+        "operationId": "releaseConflict",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "onebot",
+                      "connect"
+                    ]
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 0,
+                    "description": "待解除绑定项的当前修订号。只有处于初始修订且仅在 Casdoor 关联 QQ 登录的互联绑定可以使用 0。"
+                  }
+                },
+                "not": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "onebot"
+                      ]
+                    },
+                    "revision": {
+                      "maximum": 0
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "revision"
+                ]
+              }
+            }
+          }
+        },
+        "description": "解除指定账号的 QQ 号码或 QQ 互联绑定，系统自动记录操作者、对象、动作和时间。QQ 互联解绑同步清除 Casdoor 登录字段，并保留最后一种可用登录方式保护。"
+      }
+    },
+    "/api/v1/qq-binding/admin/settings": {
+      "get": {
+        "operationId": "getNumberSettings",
+        "description": "读取全站号码绑定方式，需要全站 QQ 绑定管理权限。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "setNumberSettings",
+        "description": "按修订设置全站号码绑定方式。切换至手填作废尚未提交的验证码。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumberSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "绑定归属、当前修订或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qq-binding/admin/connect-settings": {
+      "get": {
+        "operationId": "getConnectSettings",
+        "description": "读取 QQ 互联绑定的实时开关、部署接入状态和当前修订。需要全站 QQ 绑定管理权限。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "setConnectSettings",
+        "description": "按修订开启或暂停新的 QQ 互联绑定。暂停立即作废尚未完成的授权，保留现有绑定和解绑入口。仅在已接入 QQ 互联时可开启。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectSettingsInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "绑定归属、当前修订或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qq-binding/connect/confirm": {
+      "post": {
+        "operationId": "confirmConnect",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "绑定成功。已完成 Casdoor 登录同步时 connect.bound 为 true，connect_login 为 linked。用户发起时同意预览且 QQ 返回可用资料时，可附五分钟内可用的 profile_offer。资料查询失败不影响已完成的绑定。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectConfirmation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "无效输入或 state，授权码已用或失败需重新授权（qq_binding_reauthorization_required），缺少 UnionID，QQ 未开通 UnionID 权限（qq_binding_unionid_permission_required），或回调地址未登记（qq_binding_redirect_uri_mismatch）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "会话缺失或已失效（qq_binding_unauthenticated）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "同源或 CSRF 校验失败（qq_binding_forbidden），或账号已关闭（qq_binding_account_closed）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "修订或幂等键冲突（qq_binding_revision_conflict）、Casdoor QQ 登录冲突（qq_binding_casdoor_conflict），或 OpenID/UnionID 已归属其他账号（qq_binding_ownership_conflict，可附 conflict_ref）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "QQ 互联能力关闭（qq_binding_connect_disabled）、配置缺失（qq_binding_connect_unconfigured）或依赖暂不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "qq_binding_processing：同一操作处理中，使用相同请求稍后查询。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "qq_binding_processing"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "state",
+                  "code"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Web 回调页使用当前登录会话提交 state 和 code。同键同内容重放保存的结果，处理中最长 15 秒。同键不同内容返回 409。服务端在请求 QQ 前占用授权码，同一授权码在 24 小时内最多交换一次。确认结果保留 24 小时。"
+      }
+    },
+    "/api/v1/qq-binding/connect/cancel": {
+      "post": {
+        "operationId": "cancelConnect",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "取消成功，返回 Status。使用 GET /api/v1/qq-binding/me 读取最新 connect_login。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "会话缺失或已失效（qq_binding_unauthenticated）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "同源或 CSRF 校验失败（qq_binding_forbidden），或账号已关闭（qq_binding_account_closed）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "业务拒绝或暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "QQ 互联能力关闭（qq_binding_connect_disabled）、配置缺失（qq_binding_connect_unconfigured）或依赖暂不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[^\\u0000-\\u001F\\u007F-\\u009F]*[^\\s\\u0000-\\u001F\\u007F-\\u009F][^\\u0000-\\u001F\\u007F-\\u009F]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "QQ 回调携带授权错误时，Web 用当前登录会话提交 state。取消使 state 失效并返回当前绑定状态，无需请求 QQ。相同键及请求返回原结果，同键不同内容返回 409。Web 展示经固定映射的 QQ 错误。"
+      }
+    },
+    "/api/v1/qq-binding/connect/profile-offer/avatar": {
+      "post": {
+        "operationId": "previewConnectProfileAvatar",
+        "description": "已登录用户预览当前会话的 QQ 头像。响应 Cache-Control 为 no-store。请求不修改绑定或个人资料。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "description": "仅供本次会话使用的不透明预览凭据。不得写入地址、日志或持久化浏览器存储。"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "经验证的头像。单文件不超过 512 KiB，宽和高各不超过 512 像素。",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求格式无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要当前登录会话。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "同源或 CSRF 校验失败，或账号已关闭。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "凭据失效、会话或绑定修订不匹配，或无可用头像。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "读取头像暂不可用。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/qq-binding/admin/bot-replies/bots": {
+      "get": {
+        "operationId": "listBotReplySettings",
+        "description": "列出已装配 OneBot 的当前回复模式、模板覆盖与内建模板，需要独立的验证码回复管理权限。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前可操作的验证码机器人，最多 20 项。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotReplySettingsList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "读取验证码回复设置"
+      },
+      "patch": {
+        "operationId": "setBotReplySettings",
+        "description": "使用当前修订保存一个已登记 OneBot 的回复设置。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BotReplySettingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存的显示名和新修订。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotReplySettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "机器人未装配为验证码候选。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或幂等键冲突。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "summary": "保存验证码回复设置"
+      }
+    },
+    "/api/v1/qq-binding/admin/code-guide/bots": {
+      "get": {
+        "operationId": "listCodeGuideBotNames",
+        "description": "列出用于 QQ 验证码指引的已装配 OneBot 及当前显示名，需要全站 QQ 绑定管理权限。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前可操作的验证码机器人，最多 20 项。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeGuideBotNames"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "setCodeGuideBotName",
+        "description": "按当前修订保存现有验证码机器人的指引显示名。空名称沿用机器人号码。凭据和机器人身份由部署管理。",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[ -~]*[!-~][ -~]*$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeGuideBotName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "已保存的显示名和新修订。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeGuideBotName"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数无效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "需要登录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "当前操作未获授权",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "机器人未装配为验证码候选。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "当前修订或幂等键冲突。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "操作频率过高",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "qq_binding_already_bound 表示本项已绑定；qq_binding_ownership_conflict 仅表示身份属于其他账号。"
+          },
+          "conflict_ref": {
+            "type": "string",
+            "pattern": "^QQC-[A-Z2-7]{16}$",
+            "description": "当 code 为 qq_binding_ownership_conflict 时返回的归属冲突核查单号，不含占用方信息。"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "Part": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bound": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "bound_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "当前槽位已绑定时的 UTC 绑定时间，未绑定时省略。"
+          },
+          "conflict_ref": {
+            "type": "string",
+            "pattern": "^QQC-[A-Z2-7]{16}$",
+            "description": "本槽位未过期且仍被其他账号占用的冲突核查单号，无冲突或已绑定时省略。"
+          }
+        },
+        "required": [
+          "bound",
+          "revision"
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "description": "QQ 互联和 QQ 号码两项均已绑定。"
+          },
+          "onebot": {
+            "$ref": "#/components/schemas/Part"
+          },
+          "connect": {
+            "$ref": "#/components/schemas/Part"
+          },
+          "qq_number": {
+            "type": "string",
+            "description": "服务端脱敏后的已绑定 QQ 号码，未绑定时为空字符串。本人状态查询保留前两位和末两位，中间每位替换为星号，四位及以下按原样返回。"
+          },
+          "connect_login": {
+            "type": "string",
+            "enum": [
+              "unbound",
+              "reauthorize",
+              "linked",
+              "out_of_sync",
+              "unavailable"
+            ],
+            "description": "本人及管理员账号查询的 Casdoor QQ 登录状态。配置了 Casdoor 同步时，确认成功也返回 linked。reauthorize 表示 Casdoor 已关联、StuHelper 尚缺 QQ 互联身份。out_of_sync 表示本地已绑定且两侧 OpenID 状态不一致。"
+          },
+          "qq_number_verified": {
+            "type": "boolean",
+            "description": "QQ 号码是否曾由已认证的 OneBot 私聊验证码核验。"
+          },
+          "number_mode": {
+            "$ref": "#/components/schemas/NumberMode"
+          }
+        },
+        "required": [
+          "complete",
+          "onebot",
+          "connect",
+          "qq_number",
+          "qq_number_verified",
+          "number_mode"
+        ]
+      },
+      "BotTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "onebot"
+            ]
+          },
+          "bot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "replies": {
+            "type": "boolean",
+            "description": "目标 OneBot 是否回复验证码处理结果，缺省为 false。"
+          }
+        },
+        "required": [
+          "platform",
+          "bot_id",
+          "replies"
+        ]
+      },
+      "Code": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 16,
+            "pattern": "^[A-Z2-7]{16}$"
+          },
+          "copy_text": {
+            "type": "string",
+            "pattern": "^StuHelper/OB-[A-Z2-7]{16}$",
+            "description": "带平台前缀的可一键复制私聊口令。"
+          },
+          "bots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BotTarget"
+            },
+            "description": "当前验证码对应平台可用的目标机器人展示列表。",
+            "minItems": 1
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notice_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "copy_text",
+          "bots",
+          "expires_at",
+          "notice_key"
+        ]
+      },
+      "Authorization": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ]
+      },
+      "BindingResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bound",
+          "notice_key"
+        ],
+        "properties": {
+          "bound": {
+            "type": "boolean"
+          },
+          "notice_key": {
+            "type": "string"
+          },
+          "reply": {
+            "type": "string",
+            "maxLength": 850,
+            "description": "鉴权成功后，由已配置机器人策略按结果和语言决定发送的纯文本。缺省或空字符串时保持静默。"
+          }
+        }
+      },
+      "ConflictInspection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "conflict_ref": {
+            "type": "string",
+            "pattern": "^QQC-[A-Z2-7]{16}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "onebot",
+              "connect"
+            ]
+          },
+          "requester_owner": {
+            "type": "string"
+          },
+          "holder_owner": {
+            "type": "string"
+          },
+          "holder_bound": {
+            "type": "boolean"
+          },
+          "holder_revision": {
+            "type": "integer",
+            "format": "int64",
+            "description": "冲突发生时的占用槽位修订。holder_bound 为 true 时可用于释放；旧核查单缺少修订时为 0。"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "conflict_ref",
+          "kind",
+          "requester_owner",
+          "holder_owner",
+          "holder_bound",
+          "holder_revision",
+          "created_at",
+          "expires_at"
+        ]
+      },
+      "BotVerificationError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "qq_binding_already_bound 表示本项已绑定；qq_binding_ownership_conflict 仅表示身份属于其他账号。"
+          },
+          "conflict_ref": {
+            "type": "string",
+            "pattern": "^QQC-[A-Z2-7]{16}$",
+            "description": "当 code 为 qq_binding_ownership_conflict 时返回的归属冲突核查单号，不含占用方信息。"
+          },
+          "reply": {
+            "type": "string",
+            "maxLength": 850,
+            "description": "鉴权成功后，由已配置机器人策略按结果和语言决定发送的纯文本。缺省或空字符串时保持静默。"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "NumberMode": {
+        "type": "string",
+        "enum": [
+          "code",
+          "manual"
+        ],
+        "description": "当前接受的 QQ 号码绑定方式。code 为 OneBot 私聊验证码，manual 为手动重复输入号码。"
+      },
+      "ConnectSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "available",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "运营设置中的开关。"
+          },
+          "available": {
+            "type": "boolean",
+            "description": "部署已装配可用的 QQ 互联与登录适配。"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "ConnectSettingsInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "NumberSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number_mode",
+          "revision"
+        ],
+        "properties": {
+          "number_mode": {
+            "$ref": "#/components/schemas/NumberMode"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "ConnectConfirmation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "type": "boolean",
+            "description": "QQ 互联和 QQ 号码两项均已绑定。"
+          },
+          "onebot": {
+            "$ref": "#/components/schemas/Part"
+          },
+          "connect": {
+            "$ref": "#/components/schemas/Part"
+          },
+          "qq_number": {
+            "type": "string",
+            "description": "服务端脱敏后的已绑定 QQ 号码，未绑定时为空字符串。本人状态查询保留前两位和末两位，中间每位替换为星号，四位及以下按原样返回。"
+          },
+          "connect_login": {
+            "type": "string",
+            "enum": [
+              "unbound",
+              "reauthorize",
+              "linked",
+              "out_of_sync",
+              "unavailable"
+            ],
+            "description": "本人及管理员账号查询的 Casdoor QQ 登录状态。配置了 Casdoor 同步时，确认成功也返回 linked。reauthorize 表示 Casdoor 已关联、StuHelper 尚缺 QQ 互联身份。out_of_sync 表示本地已绑定且两侧 OpenID 状态不一致。"
+          },
+          "qq_number_verified": {
+            "type": "boolean",
+            "description": "QQ 号码是否曾由已认证的 OneBot 私聊验证码核验。"
+          },
+          "number_mode": {
+            "$ref": "#/components/schemas/NumberMode"
+          },
+          "profile_offer": {
+            "$ref": "#/components/schemas/ProfileOffer"
+          }
+        },
+        "required": [
+          "complete",
+          "onebot",
+          "connect",
+          "qq_number",
+          "qq_number_verified",
+          "number_mode"
+        ]
+      },
+      "ProfileOffer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "token",
+          "expires_at",
+          "avatar_available"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "仅供本次会话使用的不透明预览凭据。不得写入地址、日志或持久化浏览器存储。"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "nickname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "可采用的 QQ 昵称。未返回或不适用时省略。"
+          },
+          "avatar_available": {
+            "type": "boolean",
+            "description": "是否提供可尝试预览和采用的 QQ 头像。"
+          }
+        }
+      },
+      "BotReplyTemplateSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "invalid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "already_bound": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "conflict": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "conflict_with_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "rate_limited": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "unavailable": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "notice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      },
+      "BotReplyTemplates": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zh-CN": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "en-US": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "fr-FR": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "ru-RU": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "ja-JP": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "ko-KR": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "es-ES": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          },
+          "ar-EG": {
+            "$ref": "#/components/schemas/BotReplyTemplateSet"
+          }
+        }
+      },
+      "BotReplySettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bot_id",
+          "display_name",
+          "revision",
+          "replies",
+          "reply_messages"
+        ],
+        "properties": {
+          "bot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "replies": {
+            "type": "boolean"
+          },
+          "reply_messages": {
+            "$ref": "#/components/schemas/BotReplyTemplates"
+          }
+        }
+      },
+      "BotReplySettingsUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bot_id",
+          "revision",
+          "replies",
+          "reply_messages"
+        ],
+        "properties": {
+          "bot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "replies": {
+            "type": "boolean"
+          },
+          "reply_messages": {
+            "$ref": "#/components/schemas/BotReplyTemplates"
+          }
+        }
+      },
+      "BotReplySettingsList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "defaults"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/BotReplySettings"
+            }
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/BotReplyTemplates"
+          }
+        }
+      },
+      "CodeGuideBotName": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bot_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "已装配的 OneBot 身份。"
+          },
+          "display_name": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+            "description": "验证码指引中的名称。空名称沿用机器人号码。不允许控制字符。"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "当前修订。提交时必须匹配读取值，0 表示尚未由管理员修改。"
+          }
+        },
+        "required": [
+          "bot_id",
+          "display_name",
+          "revision"
+        ]
+      },
+      "CodeGuideBotNames": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/CodeGuideBotName"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "stuhelper_session"
+      },
+      "serviceBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

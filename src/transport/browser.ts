@@ -31,8 +31,13 @@ export const sessionFetch: typeof fetch = (input, init) => {
   return fetch(input, { ...init, mode: 'same-origin', credentials: 'same-origin', headers })
 }
 
-async function readLimited(response: Response, limit: number, signal?: AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
-  if (!response.body) return new Uint8Array(0)
+async function readLimited(
+  response: Response,
+  limit: number,
+  signal: AbortSignal | undefined,
+  truncateOnLimit: boolean,
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; truncated: boolean }> {
+  if (!response.body) return { bytes: new Uint8Array(0), truncated: false }
   const reader = response.body.getReader()
   const chunks: Uint8Array[] = []
   let length = 0
@@ -50,7 +55,10 @@ async function readLimited(response: Response, limit: number, signal?: AbortSign
       length += value.length
       if (length > limit) {
         await reader.cancel()
-        throw new ApiError('capacity_exceeded')
+        if (truncateOnLimit) {
+          return { bytes: new Uint8Array(0), truncated: true }
+        }
+        throw new ApiError('capacity_exceeded', false, response.status)
       }
       chunks.push(value)
     }
@@ -67,7 +75,13 @@ async function readLimited(response: Response, limit: number, signal?: AbortSign
     result.set(chunk, offset)
     offset += chunk.length
   }
-  return result
+  return { bytes: result, truncated: false }
+}
+
+function isTextualContentType(contentType: string | undefined): boolean {
+  if (!contentType) return true
+  const lower = contentType.toLowerCase()
+  return lower.includes('json') || lower.startsWith('text/') || lower.includes('xml') || lower.includes('javascript')
 }
 
 export function createBrowserTransport(fetcher: typeof fetch = sessionFetch): Transport {
@@ -93,10 +107,17 @@ export function createBrowserTransport(fetcher: typeof fetch = sessionFetch): Tr
       if (req.signal?.aborted) throw new ApiError('cancelled')
       throw new ApiError(timer.signal.aborted ? 'timeout' : 'network')
     }
+
+    const headers: Record<string, string> = {}
+    response.headers.forEach((value, key) => {
+      headers[key.toLowerCase()] = value
+    })
+
     const limit = response.ok ? (req.maxBytes ?? defaultJsonLimit) : defaultErrorLimit
-    let bytes: Uint8Array<ArrayBuffer>
+    let readResult: { bytes: Uint8Array<ArrayBuffer>; truncated: boolean }
     try {
-      bytes = await readLimited(response, limit, signal)
+      // Oversized error bodies are truncated instead of throwing so HTTP 401/403/429/503 status handling still executes.
+      readResult = await readLimited(response, limit, signal, !response.ok)
     } catch (error) {
       if (error instanceof ApiError) throw error
       if (req.signal?.aborted) throw new ApiError('cancelled')
@@ -104,15 +125,15 @@ export function createBrowserTransport(fetcher: typeof fetch = sessionFetch): Tr
     } finally {
       clearTimeout(timeout)
     }
-    const headers: Record<string, string> = {}
-    response.headers.forEach((value, key) => {
-      headers[key.toLowerCase()] = value
-    })
+
+    const text = req.responseType !== 'arraybuffer' && !readResult.truncated && isTextualContentType(headers['content-type'])
+      ? new TextDecoder().decode(readResult.bytes)
+      : undefined
     return {
       status: response.status,
       headers,
-      bytes,
-      text: new TextDecoder().decode(bytes),
+      bytes: readResult.bytes,
+      ...(text !== undefined ? { text } : {}),
     }
   }
 }
