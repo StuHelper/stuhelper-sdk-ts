@@ -879,7 +879,14 @@ export interface components {
         ChallengeVerifyRequest: {
             nonce: string;
             ticket: string;
-            randstr: string;
+            /** @description Web/App 端验证返回的随机串；client_type 为 web（默认）时必填，wechat_miniprogram 省略。 */
+            randstr?: string;
+            /**
+             * @description 发起验证码核验的客户端类型，用于选择腾讯云 DescribeCaptchaResult 或 DescribeCaptchaMiniResult。
+             * @default web
+             * @enum {string}
+             */
+            client_type: "web" | "wechat_miniprogram";
         };
         GuardPassReceipt: {
             pass_token: string;

@@ -1,9 +1,12 @@
 import { ApiError, isChallengeRequiredError, type GuardChallenge } from './errors.js'
 import { guardPassReceiptSchema, guardVerifyRequestSchema, parseWith, type GuardPassReceipt, type GuardVerifyInput } from './validators.js'
 
+export type ChallengeClientType = 'web' | 'wechat_miniprogram'
+
 export interface ChallengeProof {
   ticket: string
-  randstr: string
+  randstr?: string
+  clientType?: ChallengeClientType
 }
 
 /**
@@ -386,9 +389,19 @@ export class GuardChallengeCoordinator {
         if (!proof) {
           throw new ApiError('challenge_cancelled', false, 403)
         }
+        const rawVerifyPayload: Record<string, unknown> = {
+          nonce: challenge.nonce,
+          ticket: proof.ticket,
+        }
+        if (typeof proof.randstr === 'string' && proof.randstr.length > 0) {
+          rawVerifyPayload.randstr = proof.randstr
+        }
+        if (proof.clientType !== undefined) {
+          rawVerifyPayload.client_type = proof.clientType
+        }
         const verifiedInput = parseWith(
           guardVerifyRequestSchema,
-          { nonce: challenge.nonce, ticket: proof.ticket, randstr: proof.randstr },
+          rawVerifyPayload,
           'invalid_input',
         )
         const rawReceipt = await Promise.race([
