@@ -31,3 +31,15 @@ export function postNotificationsReadAll(
 ) {
   return client.POST('/api/v1/notifications/read-all', { params: { query: box ? { box } : undefined }, signal })
 }
+
+export function fetchNotificationPreferences(client: Client<NotificationsPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/notifications/preferences', { signal })
+}
+
+export function putNotificationPreferences(
+  client: Client<NotificationsPaths>,
+  body: { reply_enabled?: boolean; like_enabled?: boolean },
+  signal?: AbortSignal,
+) {
+  return client.PUT('/api/v1/notifications/preferences', { body, signal })
+}
