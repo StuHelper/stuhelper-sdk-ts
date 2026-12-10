@@ -506,8 +506,30 @@ type ParseAsMode = 'json' | 'text' | 'blob' | 'arrayBuffer' | 'stream'
 
 function normalizeRelativeApiUrl(rawUrl: string): string {
   if (rawUrl.startsWith('/')) return rawUrl
-  const parsed = new URL(rawUrl)
-  return `${parsed.pathname}${parsed.search}`
+  const schemeIdx = rawUrl.indexOf('://')
+  if (schemeIdx >= 0) {
+    const slashIdx = rawUrl.indexOf('/', schemeIdx + 3)
+    return slashIdx >= 0 ? rawUrl.slice(slashIdx) : '/'
+  }
+  return rawUrl
+}
+
+const canonicalHeaderNames: Record<string, string> = {
+  accept: 'Accept',
+  'accept-language': 'Accept-Language',
+  authorization: 'Authorization',
+  'content-type': 'Content-Type',
+  cookie: 'Cookie',
+  'idempotency-key': 'Idempotency-Key',
+  'if-none-match': 'If-None-Match',
+  'x-csrf-token': 'X-CSRF-Token',
+  'x-guard-pass': 'X-Guard-Pass',
+  'x-review-text-encoding': 'X-Review-Text-Encoding',
+  'x-stuhelper-client': 'X-StuHelper-Client',
+}
+
+function canonicalHeaderName(key: string): string {
+  return canonicalHeaderNames[key.toLowerCase()] ?? key
 }
 
 class FallbackHeaders {
@@ -793,7 +815,7 @@ export function createTransportFetch(
       setHeaderCaseInsensitive(frozenHeaders, k, v)
     }
     request.headers.forEach((value, key) => {
-      setHeaderCaseInsensitive(frozenHeaders, key, value)
+      setHeaderCaseInsensitive(frozenHeaders, canonicalHeaderName(key), value)
     })
 
     let frozenBody: string | Uint8Array | undefined
