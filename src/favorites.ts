@@ -1,5 +1,14 @@
 import { ApiError } from './errors.js'
-import { segment, type HttpClient } from './transport/index.js'
+import {
+  createFavoritesDomain,
+  fetchFavoriteFolders,
+  fetchFavoriteItems,
+  postFavoriteFolder,
+  postFavoriteItem,
+  postFavoriteItemMove,
+  postFavoriteItemRemove,
+} from './domains/favorites.js'
+import { unwrapValidated, type HttpClient } from './transport/index.js'
 
 export type FavoriteKind = 'course' | 'teacher' | 'resource' | 'review'
 export type FavoriteSort = 'newest' | 'name'
@@ -63,13 +72,17 @@ function parseRemoved(v: unknown): { removed: boolean } {
 export const favoritePageSize = 100
 
 export class FavoritesClient {
-  constructor(private readonly http: HttpClient) {}
+  private readonly client: ReturnType<typeof createFavoritesDomain>
 
-  folders(after = '', signal?: AbortSignal) {
-    return this.http.json('/api/v1/favorites/folders', parseFolders, {
-      query: { after: after || undefined, limit: favoritePageSize },
-      signal,
-    })
+  constructor(http: HttpClient) {
+    this.client = createFavoritesDomain(http.apiClientOptions())
+  }
+
+  async folders(after = '', signal?: AbortSignal) {
+    return unwrapValidated(
+      await fetchFavoriteFolders(this.client, { after: after || undefined, limit: favoritePageSize }, signal),
+      parseFolders,
+    )
   }
 
   async allFolders(signal?: AbortSignal): Promise<Folder[]> {
@@ -84,8 +97,8 @@ export class FavoritesClient {
     return rows
   }
 
-  items(query: FavoriteQuery = {}, signal?: AbortSignal) {
-    return this.http.json('/api/v1/favorites/items', parseItems, { query: { limit: 30, ...query }, signal })
+  async items(query: FavoriteQuery = {}, signal?: AbortSignal) {
+    return unwrapValidated(await fetchFavoriteItems(this.client, { limit: 30, ...query }, signal), parseItems)
   }
 
   async lookup(kind: FavoriteKind, targets: string[], signal?: AbortSignal): Promise<Map<string, Favorite>> {
@@ -95,10 +108,15 @@ export class FavoritesClient {
       const ids = unique.slice(start, start + favoritePageSize)
       let after = ''
       for (let page = 0; page < 5; page++) {
-        const result = await this.http.json('/api/v1/favorites/items', parseItems, {
-          query: { kind, target_ids: ids, limit: favoritePageSize, after: after || undefined },
-          signal,
-        })
+        const result = unwrapValidated(
+          await fetchFavoriteItems(this.client, {
+            kind,
+            target_ids: ids.join(','),
+            limit: favoritePageSize,
+            after: after || undefined,
+          }, signal),
+          parseItems,
+        )
         for (const item of result.items) found.set(item.target_id, item)
         if (!result.next || result.next === after) break
         after = result.next
@@ -107,19 +125,19 @@ export class FavoritesClient {
     return found
   }
 
-  createFolder(body: { name: string }, key: string) {
-    return this.http.json('/api/v1/favorites/folders', parseFolder, { method: 'POST', body, key })
+  async createFolder(body: { name: string }, key: string) {
+    return unwrapValidated(await postFavoriteFolder(this.client, body, key), parseFolder, { write: true })
   }
 
-  add(body: { kind: FavoriteKind; target_id: string; folder_id?: string }, key: string) {
-    return this.http.json('/api/v1/favorites/items', parseItem, { method: 'POST', body, key })
+  async add(body: { kind: FavoriteKind; target_id: string; folder_id?: string }, key: string) {
+    return unwrapValidated(await postFavoriteItem(this.client, body, key), parseItem, { write: true })
   }
 
-  move(id: string, body: { folder_id: string; revision: number }, key: string) {
-    return this.http.json(`/api/v1/favorites/items/${segment(id)}/move`, parseItem, { method: 'POST', body, key })
+  async move(id: string, body: { folder_id: string; revision: number }, key: string) {
+    return unwrapValidated(await postFavoriteItemMove(this.client, id, body, key), parseItem, { write: true })
   }
 
-  remove(id: string, body: { revision: number }, key: string) {
-    return this.http.json(`/api/v1/favorites/items/${segment(id)}/remove`, parseRemoved, { method: 'POST', body, key })
+  async remove(id: string, body: { revision: number }, key: string) {
+    return unwrapValidated(await postFavoriteItemRemove(this.client, id, body, key), parseRemoved, { write: true })
   }
 }

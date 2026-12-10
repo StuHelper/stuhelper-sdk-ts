@@ -1,5 +1,13 @@
 import { ApiError } from './errors.js'
-import { segment, type HttpClient } from './transport/index.js'
+import {
+  createVerificationDomain,
+  fetchVerificationApplications,
+  fetchVerificationCredentials,
+  fetchVerificationSchools,
+  fetchVerificationSummary,
+  postCancelVerificationApplication,
+} from './domains/verification.js'
+import { unwrapValidated, type HttpClient } from './transport/index.js'
 
 export interface MaskedIdentity {
   document_type: string
@@ -72,28 +80,32 @@ function parseList<T>(v: unknown): T[] {
 }
 
 export class VerificationClient {
-  constructor(private readonly http: HttpClient) {}
+  private readonly client: ReturnType<typeof createVerificationDomain>['verification']
 
-  summary(signal?: AbortSignal) {
-    return this.http.json('/api/v1/verification/me/summary', parseSummary, { signal })
+  constructor(http: HttpClient) {
+    this.client = createVerificationDomain(http.apiClientOptions()).verification
   }
 
-  schools(signal?: AbortSignal) {
-    return this.http.json('/api/v1/verification/schools', parseList<VerificationSchool>, { signal })
+  async summary(signal?: AbortSignal) {
+    return unwrapValidated(await fetchVerificationSummary(this.client, signal), parseSummary)
   }
 
-  credentials(signal?: AbortSignal) {
-    return this.http.json('/api/v1/verification/me/credentials', parseList<VerificationCredential>, { signal })
+  async schools(signal?: AbortSignal) {
+    return unwrapValidated(await fetchVerificationSchools(this.client, signal), parseList<VerificationSchool>)
   }
 
-  applications(signal?: AbortSignal) {
-    return this.http.json('/api/v1/verification/me/applications', parseList<VerificationApplication>, { signal })
+  async credentials(signal?: AbortSignal) {
+    return unwrapValidated(await fetchVerificationCredentials(this.client, signal), parseList<VerificationCredential>)
   }
 
-  cancelApplication(id: string, key: string) {
-    return this.http.json(`/api/v1/verification/me/applications/${segment(id)}/cancel`, (v) => {
+  async applications(signal?: AbortSignal) {
+    return unwrapValidated(await fetchVerificationApplications(this.client, signal), parseList<VerificationApplication>)
+  }
+
+  async cancelApplication(id: string, key: string) {
+    return unwrapValidated(await postCancelVerificationApplication(this.client, id, key), (v) => {
       if (!isObj(v)) throw new ApiError('incompatible')
       return v as unknown as VerificationApplication
-    }, { method: 'POST', key })
+    }, { write: true })
   }
 }

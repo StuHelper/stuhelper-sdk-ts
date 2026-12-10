@@ -1,6 +1,30 @@
 import { ApiError } from './errors.js'
-import { decodeReviewResponse, textEncodingHeader, textEncodingVersion } from './text-encoding.js'
-import { segment, type HttpClient, type Query } from './transport/index.js'
+import {
+  createCatalogDomain,
+  fetchCatalogDirectory,
+  fetchCatalogFilterOptions,
+  fetchCatalogObject,
+  fetchCatalogObjectSummary,
+  fetchMyEnrollments,
+  fetchMySchedule,
+  fetchNextClassDay,
+  fetchRecentCourses,
+  putRecentCourse,
+} from './domains/catalog.js'
+import {
+  createReviewsDomain,
+  fetchMyReviewEntries,
+  fetchReviewComposer,
+  fetchReviewDetail,
+  fetchReviewOverview,
+  fetchReviewsList,
+  fetchReviewStatistics,
+  postPublishReview,
+  postReplyReview,
+  postVoteReview,
+} from './domains/reviews.js'
+import { decodeReviewResponse } from './text-encoding.js'
+import { unwrapValidated, type HttpClient, type Query } from './transport/index.js'
 
 export const dimensions = ['recommendation', 'quality', 'difficulty', 'workload', 'grading'] as const
 export type RatingDimension = (typeof dimensions)[number]
@@ -114,7 +138,6 @@ export interface ReviewResult {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0
 
-const reviewTextHeaders = { [textEncodingHeader]: textEncodingVersion }
 const reviewPageBytes = 10 * 1024 * 1024
 
 function parseObject(value: unknown): CatalogObject {
@@ -164,44 +187,58 @@ function parseGenericObj(value: unknown): Record<string, unknown> {
  * Automatically negotiates and decodes review text encoding v1.
  */
 export class AcademicClient {
-  constructor(private readonly http: HttpClient) {}
+  private readonly catalogClient: ReturnType<typeof createCatalogDomain>['client']
+  private readonly reviewsClient: ReturnType<typeof createReviewsDomain>['client']
 
-  directory(query: Query & { kind: DirectoryKind; sort?: DirectorySort }, signal?: AbortSignal) {
-    return this.http.json('/api/v1/catalog/directory', parseDirectoryPage, { query, signal })
+  constructor(http: HttpClient) {
+    this.catalogClient = createCatalogDomain(http.apiClientOptions()).client
+    this.reviewsClient = createReviewsDomain(http.apiClientOptions({ maxBytes: reviewPageBytes })).client
   }
 
-  filterOptions(kind: DirectoryKind, schoolId?: string, signal?: AbortSignal) {
-    return this.http.json('/api/v1/catalog/filter-options', parseGenericObj, { query: { kind, school_id: schoolId }, signal })
+  async directory(query: Query & { kind: DirectoryKind; sort?: DirectorySort }, signal?: AbortSignal) {
+    return unwrapValidated(await fetchCatalogDirectory(this.catalogClient, query, signal), parseDirectoryPage)
   }
 
-  object(id: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/catalog/objects/${segment(id)}`, parseObject, { signal })
+  async filterOptions(kind: DirectoryKind, schoolId?: string, signal?: AbortSignal) {
+    return unwrapValidated(
+      await fetchCatalogFilterOptions(this.catalogClient, { kind, school_id: schoolId }, signal),
+      parseGenericObj,
+    )
   }
 
-  summary(id: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/catalog/objects/${segment(id)}/summary`, parseGenericObj, { signal })
+  async object(id: string, signal?: AbortSignal) {
+    return unwrapValidated(await fetchCatalogObject(this.catalogClient, id, signal), parseObject)
   }
 
-  recentCourses(signal?: AbortSignal) {
-    return this.http.json('/api/v1/catalog/me/recent-courses', parseGenericObj, { signal })
+  async summary(id: string, signal?: AbortSignal) {
+    return unwrapValidated(await fetchCatalogObjectSummary(this.catalogClient, id, signal), parseGenericObj)
   }
 
-  recordRecentCourse(id: string) {
-    return this.http.json(`/api/v1/catalog/me/recent-courses/${segment(id)}`, parseGenericObj, { method: 'PUT', body: {} })
+  async recentCourses(signal?: AbortSignal) {
+    return unwrapValidated(await fetchRecentCourses(this.catalogClient, signal), parseGenericObj)
   }
 
-  nextClassDay(signal?: AbortSignal) {
-    return this.http.json('/api/v1/catalog/me/next-class-day', parseGenericObj, { signal })
+  async recordRecentCourse(id: string) {
+    return unwrapValidated(await putRecentCourse(this.catalogClient, id), parseGenericObj, { write: true })
+  }
+
+  async nextClassDay(signal?: AbortSignal) {
+    return unwrapValidated(await fetchNextClassDay(this.catalogClient, signal), parseGenericObj)
   }
 
   async myEnrollments(signal?: AbortSignal, projectSports = false): Promise<Enrollment[]> {
     const items: Enrollment[] = []
     let after = ''
     for (let page = 0; page < 10; page++) {
-      const rows = await this.http.json('/api/v1/catalog/me/enrollments', parseEnrollments, {
-        query: { after: after || undefined, limit: 100, include_term_order: 'true', project_sports: projectSports ? 'true' : undefined },
-        signal,
-      })
+      const rows = unwrapValidated(
+        await fetchMyEnrollments(this.catalogClient, {
+          after: after || undefined,
+          limit: 100,
+          include_term_order: 'true',
+          project_sports: projectSports ? 'true' : undefined,
+        }, signal),
+        parseEnrollments,
+      )
       items.push(...rows)
       if (rows.length < 100) return items
       const last = rows.at(-1)?.id ?? ''
@@ -215,10 +252,10 @@ export class AcademicClient {
     const items: OwnSchedule[] = []
     let after = ''
     for (let page = 0; page < 10; page++) {
-      const result = await this.http.json('/api/v1/catalog/me/schedule', parseSchedulePage, {
-        query: { term_id: termId, after: after || undefined, limit: 100 },
-        signal,
-      })
+      const result = unwrapValidated(
+        await fetchMySchedule(this.catalogClient, { term_id: termId, after: after || undefined, limit: 100 }, signal),
+        parseSchedulePage,
+      )
       items.push(...result.items)
       if (!result.next) return items
       if (result.next === after) throw new ApiError('incompatible')
@@ -227,57 +264,39 @@ export class AcademicClient {
     throw new ApiError('capacity_exceeded')
   }
 
-  reviews(query: Query, signal?: AbortSignal) {
-    return this.http.json('/api/v1/reviews', parseReviewPage, {
-      query,
-      signal,
-      headers: reviewTextHeaders,
-      jsonMaxBytes: reviewPageBytes,
-    })
+  async reviews(query: Query, signal?: AbortSignal) {
+    return unwrapValidated(await fetchReviewsList(this.reviewsClient, query, signal), parseReviewPage)
   }
 
-  review(id: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/reviews/${segment(id)}`, parseReview, {
-      query: { include_appends: true },
-      signal,
-      headers: reviewTextHeaders,
-    })
+  async review(id: string, signal?: AbortSignal) {
+    return unwrapValidated(await fetchReviewDetail(this.reviewsClient, id, signal), parseReview)
   }
 
-  statistics(query: Query, signal?: AbortSignal) {
-    return this.http.json('/api/v1/reviews/statistics', parseGenericObj, { query, signal })
+  async statistics(query: Query, signal?: AbortSignal) {
+    return unwrapValidated(await fetchReviewStatistics(this.reviewsClient, query, signal), parseGenericObj)
   }
 
-  composer(query: Query, signal?: AbortSignal) {
-    return this.http.json('/api/v1/reviews/compose', parseGenericObj, { query, signal })
+  async composer(query: Query, signal?: AbortSignal) {
+    return unwrapValidated(await fetchReviewComposer(this.reviewsClient, query, signal), parseGenericObj)
   }
 
-  overview(signal?: AbortSignal) {
-    return this.http.json('/api/v1/reviews/me/overview', parseGenericObj, { signal })
+  async overview(signal?: AbortSignal) {
+    return unwrapValidated(await fetchReviewOverview(this.reviewsClient, signal), parseGenericObj)
   }
 
-  myEntries(query: Query, signal?: AbortSignal) {
-    return this.http.json('/api/v1/reviews/me/entries', parseReviewPage, {
-      query,
-      signal,
-      headers: reviewTextHeaders,
-      jsonMaxBytes: reviewPageBytes,
-    })
+  async myEntries(query: Query, signal?: AbortSignal) {
+    return unwrapValidated(await fetchMyReviewEntries(this.reviewsClient, query, signal), parseReviewPage)
   }
 
-  publish(input: ReviewInput, key: string) {
-    return this.http.json('/api/v1/reviews', parseResult, { method: 'POST', body: input, key })
+  async publish(input: ReviewInput, key: string) {
+    return unwrapValidated(await postPublishReview(this.reviewsClient, input, key), parseResult, { write: true })
   }
 
-  reply(parentId: string, input: ReviewInput, key: string) {
-    return this.http.json(`/api/v1/reviews/${segment(parentId)}/replies`, parseResult, { method: 'POST', body: input, key })
+  async reply(parentId: string, input: ReviewInput, key: string) {
+    return unwrapValidated(await postReplyReview(this.reviewsClient, parentId, input, key), parseResult, { write: true })
   }
 
-  vote(reviewId: string, vote: -1 | 0 | 1, key: string) {
-    return this.http.json(`/api/v1/reviews/${segment(reviewId)}/actions`, parseGenericObj, {
-      method: 'POST',
-      body: { action: 'vote', vote },
-      key,
-    })
+  async vote(reviewId: string, vote: -1 | 0 | 1, key: string) {
+    return unwrapValidated(await postVoteReview(this.reviewsClient, reviewId, vote, key), parseGenericObj, { write: true })
   }
 }

@@ -1,5 +1,12 @@
 import { ApiError } from './errors.js'
-import { segment, type HttpClient } from './transport/index.js'
+import {
+  createLegalDomain,
+  fetchLegalDocument,
+  fetchLegalReadingConfirmation,
+  postLegalReadingConfirmation,
+  putLegalReadingConfirmation,
+} from './domains/legal.js'
+import { unwrapValidated, type HttpClient } from './transport/index.js'
 
 export const reviewFaqSlug = 'review-faq'
 
@@ -36,32 +43,25 @@ function parseObj<T>(v: unknown): T {
 }
 
 export class LegalClient {
-  constructor(private readonly http: HttpClient) {}
+  private readonly client: ReturnType<typeof createLegalDomain>
 
-  current(slug: string, locale?: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/legal/documents/${segment(slug)}`, parseObj<LegalDocument>, { query: { locale }, signal })
+  constructor(http: HttpClient) {
+    this.client = createLegalDomain(http.apiClientOptions())
   }
 
-  readingStatus(slug: string, locale: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/legal/documents/${segment(slug)}/reading-confirmation`, parseObj<ReadingStatus>, {
-      query: { locale },
-      signal,
-    })
+  async current(slug: string, locale?: string, signal?: AbortSignal) {
+    return unwrapValidated(await fetchLegalDocument(this.client, slug, locale, signal), parseObj<LegalDocument>)
   }
 
-  startReading(slug: string, locale: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/legal/documents/${segment(slug)}/reading-confirmation`, parseObj<ReadingAttempt>, {
-      method: 'POST',
-      query: { locale },
-      signal,
-    })
+  async readingStatus(slug: string, locale: string, signal?: AbortSignal) {
+    return unwrapValidated(await fetchLegalReadingConfirmation(this.client, slug, locale, signal), parseObj<ReadingStatus>)
   }
 
-  confirmReading(slug: string, body: Record<string, unknown>, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/legal/documents/${segment(slug)}/reading-confirmation`, parseObj<Record<string, unknown>>, {
-      method: 'PUT',
-      body,
-      signal,
-    })
+  async startReading(slug: string, locale: string, signal?: AbortSignal) {
+    return unwrapValidated(await postLegalReadingConfirmation(this.client, slug, locale, signal), parseObj<ReadingAttempt>, { write: true })
+  }
+
+  async confirmReading(slug: string, body: Record<string, unknown>, signal?: AbortSignal) {
+    return unwrapValidated(await putLegalReadingConfirmation(this.client, slug, body, signal), parseObj<Record<string, unknown>>, { write: true })
   }
 }

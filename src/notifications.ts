@@ -1,5 +1,12 @@
 import { ApiError } from './errors.js'
-import { segment, type HttpClient } from './transport/index.js'
+import {
+  createNotificationsDomain,
+  fetchNotificationsList,
+  fetchNotificationsUnreadSummary,
+  postNotificationRead,
+  postNotificationsReadAll,
+} from './domains/notifications.js'
+import { unwrapValidated, type HttpClient } from './transport/index.js'
 
 export const notificationBoxes = ['interaction', 'review', 'verification', 'system'] as const
 export type NotificationBox = (typeof notificationBoxes)[number]
@@ -34,29 +41,29 @@ function parseUnread(v: unknown): UnreadSummary {
 }
 
 export class NotificationsClient {
-  constructor(private readonly http: HttpClient) {}
+  private readonly client: ReturnType<typeof createNotificationsDomain>
+
+  constructor(http: HttpClient) {
+    this.client = createNotificationsDomain(http.apiClientOptions())
+  }
 
   async list(box?: NotificationBox, cursor = '', signal?: AbortSignal) {
-    const page = await this.http.json('/api/v1/notifications', parsePage, {
-      query: { box, cursor: cursor || undefined, limit: 30 },
-      signal,
-    })
+    const page = unwrapValidated(
+      await fetchNotificationsList(this.client, { box, cursor: cursor || undefined, limit: 30 }, signal),
+      parsePage,
+    )
     return { items: page.items, next: page.next_cursor ?? '' }
   }
 
-  summary(signal?: AbortSignal) {
-    return this.http.json('/api/v1/notifications/unread-count', parseUnread, { signal })
+  async summary(signal?: AbortSignal) {
+    return unwrapValidated(await fetchNotificationsUnreadSummary(this.client, signal), parseUnread)
   }
 
-  read(id: string, signal?: AbortSignal) {
-    return this.http.json(`/api/v1/notifications/${segment(id)}/read`, parseUnread, { method: 'POST', signal })
+  async read(id: string, signal?: AbortSignal) {
+    return unwrapValidated(await postNotificationRead(this.client, id, signal), parseUnread, { write: true })
   }
 
-  readAll(box?: NotificationBox, signal?: AbortSignal) {
-    return this.http.json('/api/v1/notifications/read-all', parseUnread, {
-      method: 'POST',
-      query: box ? { box } : undefined,
-      signal,
-    })
+  async readAll(box?: NotificationBox, signal?: AbortSignal) {
+    return unwrapValidated(await postNotificationsReadAll(this.client, box, signal), parseUnread, { write: true })
   }
 }

@@ -16,3 +16,25 @@ export function createVerificationDomain(options: ApiClientOptions): Verificatio
     qqBinding: createApiClient<QQBindingPaths>(options),
   }
 }
+
+export function fetchVerificationSummary(client: Client<VerificationPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/verification/summary', { signal })
+}
+
+export function fetchVerificationSchools(client: Client<VerificationPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/verification/schools', { signal })
+}
+
+export function fetchVerificationCredentials(client: Client<VerificationPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/verification/credentials', { signal })
+}
+
+export function fetchVerificationApplications(client: Client<VerificationPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/verification/applications', { signal })
+}
+
+export function postCancelVerificationApplication(client: Client<VerificationPaths>, id: string, key: string) {
+  return client.POST('/api/v1/verification/applications/{id}/cancel', {
+    params: { path: { id }, header: { 'Idempotency-Key': key } },
+  })
+}
