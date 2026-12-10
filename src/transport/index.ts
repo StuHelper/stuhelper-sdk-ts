@@ -1,7 +1,10 @@
 import createClient, { type Client, type ClientOptions, type Middleware } from 'openapi-fetch'
 import { ApiError, buildApiError } from '../errors.js'
-import { guardPassHeader, type GuardChallengeCoordinator } from '../guard.js'
+import { guardCategoryForRequest, guardPassHeader, type GuardChallengeCoordinator } from '../guard.js'
 import { decodeUtf8, encodeUtf8 } from '../utf8.js'
+
+export const clientHeader = 'X-StuHelper-Client'
+export type ClientIdentifier = 'web' | 'admin' | 'wechat_miniprogram' | (string & {})
 
 export type Validator<T> = (value: unknown) => T
 export type QueryValue = string | number | boolean | undefined | null
@@ -57,6 +60,8 @@ export interface RequestOptions {
 }
 
 export interface HttpOptions {
+  /** Optional client identifier attached as X-StuHelper-Client on every request. */
+  client?: ClientIdentifier
   /** Share a single account check after a service outage. Writes are never replayed. */
   onUnavailable?: () => void
   /** Called when the server rejects the current account (401 or non-challenge 403). */
@@ -312,17 +317,26 @@ export class HttpClient {
     // Freeze headers and serialized body once before any Guard suspension/replay.
     const frozenHeaders: Record<string, string> = {
       Accept: 'application/json',
-      ...this.options.defaultHeaders?.(),
-      ...options.headers,
     }
-    if (options.key) frozenHeaders['Idempotency-Key'] = options.key
+    if (this.options.client) {
+      setHeaderCaseInsensitive(frozenHeaders, clientHeader, this.options.client)
+    }
+    for (const [k, v] of Object.entries(this.options.defaultHeaders?.() ?? {})) {
+      setHeaderCaseInsensitive(frozenHeaders, k, v)
+    }
+    for (const [k, v] of Object.entries(options.headers ?? {})) {
+      setHeaderCaseInsensitive(frozenHeaders, k, v)
+    }
+    if (options.key) setHeaderCaseInsensitive(frozenHeaders, 'Idempotency-Key', options.key)
     let frozenBody: string | Uint8Array | undefined
     if (options.bytes) {
       frozenBody = cloneBody(options.bytes)
-      frozenHeaders['Content-Type'] ??= 'application/octet-stream'
+      if (!headerOf(frozenHeaders, 'content-type')) {
+        setHeaderCaseInsensitive(frozenHeaders, 'Content-Type', 'application/octet-stream')
+      }
     } else if (options.body !== undefined) {
       frozenBody = JSON.stringify(options.body)
-      frozenHeaders['Content-Type'] = 'application/json'
+      setHeaderCaseInsensitive(frozenHeaders, 'Content-Type', 'application/json')
     }
 
     const timeoutMs = options.timeout ?? 20_000
@@ -348,6 +362,9 @@ export class HttpClient {
         headers['If-None-Match'] = etagSnapshot.entry.etag
       }
 
+      if (options.signal?.aborted) {
+        throw new ApiError('cancelled', false)
+      }
       let response: TransportResponse
       try {
         response = await this.transport({
@@ -423,6 +440,7 @@ export class HttpClient {
     if (this.options.guard && !bypassChallenge) {
       return this.options.guard.execute((passToken) => sendOnce(passToken), {
         signal: options.signal,
+        category: guardCategoryForRequest(url, method) ?? null,
       })
     }
     return sendOnce(undefined)
@@ -456,6 +474,8 @@ export class HttpClient {
 
 export interface ApiClientOptions {
   transport: Transport
+  /** Optional client identifier attached as X-StuHelper-Client on every request. */
+  client?: ClientIdentifier
   baseUrl?: string
   guard?: GuardChallengeCoordinator
   etagCache?: EtagMemoryCache
@@ -702,8 +722,10 @@ function resolveRequestCtor(): typeof Request {
   return typeof ctor === 'function' ? ctor : (FallbackRequest as unknown as typeof Request)
 }
 
-function responseFromTransport(res: TransportResponse): Response {
-  const emptyBody = res.status === 204 || res.status === 205 || res.status === 304
+const emptyBodyOkResponses = /* @__PURE__ */ new WeakSet<Response>()
+
+function responseFromTransport(res: TransportResponse, allowEmptyBody = false): Response {
+  const emptyBody = allowEmptyBody || res.status === 204 || res.status === 205 || res.status === 304
   const headersObj: Record<string, string> = { ...res.headers }
   const ResponseCtor = (globalThis as { Response?: typeof Response }).Response
   const HeadersCtor = (globalThis as { Headers?: typeof Headers }).Headers
@@ -721,10 +743,13 @@ function responseFromTransport(res: TransportResponse): Response {
     }
   }
 
-  if (typeof ResponseCtor === 'function' && typeof HeadersCtor === 'function') {
-    return new ResponseCtor(rawBody, { status: res.status, headers: new HeadersCtor(headersObj) })
+  const response = (typeof ResponseCtor === 'function' && typeof HeadersCtor === 'function')
+    ? new ResponseCtor(rawBody, { status: res.status, headers: new HeadersCtor(headersObj) })
+    : (new FallbackResponse(rawBody, { status: res.status, headers: headersObj }) as unknown as Response)
+  if (allowEmptyBody && res.status >= 200 && res.status < 300) {
+    emptyBodyOkResponses.add(response)
   }
-  return new FallbackResponse(rawBody, { status: res.status, headers: headersObj }) as unknown as Response
+  return response
 }
 
 /**
@@ -745,11 +770,15 @@ export function createTransportFetch(
     const bypassChallenge = pathname === guardVerifyPath
 
     // Freeze request headers and body once before any Guard suspension/replay.
-    const frozenHeaders: Record<string, string> = {
-      ...options.defaultHeaders?.(),
+    const frozenHeaders: Record<string, string> = {}
+    if (options.client) {
+      setHeaderCaseInsensitive(frozenHeaders, clientHeader, options.client)
+    }
+    for (const [k, v] of Object.entries(options.defaultHeaders?.() ?? {})) {
+      setHeaderCaseInsensitive(frozenHeaders, k, v)
     }
     request.headers.forEach((value, key) => {
-      frozenHeaders[key] = value
+      setHeaderCaseInsensitive(frozenHeaders, key, value)
     })
 
     let frozenBody: string | Uint8Array | undefined
@@ -785,6 +814,9 @@ export function createTransportFetch(
         headers['If-None-Match'] = etagSnapshot.entry.etag
       }
 
+      if (request.signal.aborted) {
+        throw new ApiError('cancelled', false)
+      }
       let raw: TransportResponse
       try {
         raw = await options.transport({
@@ -817,7 +849,7 @@ export function createTransportFetch(
 
       if (raw.status === 304 && !write && options.etagCache && etagSnapshot?.entry) {
         const hydrated = options.etagCache.resolveNotModified(etagSnapshot, raw, transportScopeAfter)
-        if (hydrated) return responseFromTransport(hydrated)
+        if (hydrated) return responseFromTransport(hydrated, method === 'HEAD')
         throw new ApiError('cancelled', false, 304)
       }
 
@@ -836,7 +868,7 @@ export function createTransportFetch(
         if (!write && options.etagCache && etagSnapshot) {
           options.etagCache.storeSnapshot(etagSnapshot, raw, transportScopeAfter)
         }
-        return responseFromTransport(raw)
+        return responseFromTransport(raw, method === 'HEAD')
       }
 
       let problem: unknown = null
@@ -875,6 +907,7 @@ export function createTransportFetch(
     if (options.guard && !bypassChallenge) {
       return options.guard.execute((passToken) => executeAttempt(passToken), {
         signal: request.signal,
+        category: guardCategoryForRequest(url, method) ?? null,
       })
     }
     return executeAttempt(undefined)
@@ -912,24 +945,38 @@ export function createApiClient<Paths extends object>(options: ApiClientOptions)
     origUse(...middlewares, parseAsTracker)
   }
 
+  const tagHeadResult = async (promise: Promise<unknown>, isHead: boolean): Promise<unknown> => {
+    const result = await promise
+    if (isHead && result && typeof result === 'object') {
+      const response = (result as { response?: Response }).response
+      if (response?.ok) emptyBodyOkResponses.add(response)
+    }
+    return result
+  }
+
   const mutableClient = client as unknown as Record<string, unknown>
   for (const methodName of ['GET', 'PUT', 'POST', 'DELETE', 'OPTIONS', 'HEAD', 'PATCH', 'TRACE'] as const) {
     const original = mutableClient[methodName] as ((url: unknown, init?: Record<string, unknown>) => Promise<unknown>) | undefined
     if (typeof original !== 'function') continue
+    const isHead = methodName === 'HEAD'
     mutableClient[methodName] = (url: unknown, init?: Record<string, unknown>) => {
-      if (init && Array.isArray(init.middleware) && init.middleware.length > 0) {
-        return original(url, { ...init, middleware: [...init.middleware, parseAsTracker] })
-      }
-      return original(url, init)
+      const nextInit = init && Array.isArray(init.middleware) && init.middleware.length > 0
+        ? { ...init, middleware: [...init.middleware, parseAsTracker] }
+        : init
+      const promise = original(url, nextInit)
+      return isHead ? tagHeadResult(promise, true) : promise
     }
   }
   const origRequest = mutableClient.request as ((method: unknown, url: unknown, init?: Record<string, unknown>) => Promise<unknown>) | undefined
   if (typeof origRequest === 'function') {
     mutableClient.request = (method: unknown, url: unknown, init?: Record<string, unknown>) => {
-      if (init && Array.isArray(init.middleware) && init.middleware.length > 0) {
-        return origRequest(method, url, { ...init, middleware: [...init.middleware, parseAsTracker] })
-      }
-      return origRequest(method, url, init)
+      const nextInit = init && Array.isArray(init.middleware) && init.middleware.length > 0
+        ? { ...init, middleware: [...init.middleware, parseAsTracker] }
+        : init
+      const promise = origRequest(method, url, nextInit)
+      return typeof method === 'string' && method.toUpperCase() === 'HEAD'
+        ? tagHeadResult(promise, true)
+        : promise
     }
   }
   return client
@@ -945,7 +992,10 @@ export function unwrapApiResponse<TData>(
   if (result.response.ok && result.data !== undefined) {
     return result.data
   }
-  if (result.response.ok && result.response.status === 204) {
+  if (
+    result.response.ok
+    && (result.response.status === 204 || result.response.status === 205 || emptyBodyOkResponses.has(result.response))
+  ) {
     return undefined as TData
   }
   throw buildApiError(result.response.status, result.error, {

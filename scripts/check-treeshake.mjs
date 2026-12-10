@@ -174,6 +174,17 @@ async function main() {
   assert(!catalogDomainBundle.inputs.some((file) => file.includes('dist/domains/billing.js')), 'catalog domain pulled in billing domain')
   assert(!catalogDomainBundle.inputs.some((file) => file.includes('dist/domains/admin.js')), 'catalog domain pulled in admin domain')
 
+  const capacityBundle = await bundleCode(`import { formatBytes, parseQuotaBytes } from './dist/domains/capacity.js'; console.log(formatBytes('en-US', parseQuotaBytes('1', 'GB') ?? 0));`)
+  assert(!capacityBundle.inputs.some((file) => file.includes('valibot')), 'capacity subpath pulled in valibot')
+  assert(!capacityBundle.inputs.some((file) => file.includes('openapi-fetch')), 'capacity subpath pulled in openapi-fetch')
+  assert(!capacityBundle.inputs.some((file) => file.includes('query-core')), 'capacity subpath pulled in query-core')
+  assert(!capacityBundle.inputs.some((file) => file.includes('batshit')), 'capacity subpath pulled in batshit')
+
+  const storageCapacityBundle = await bundleCode(`import { formatBytes, parseQuotaBytes } from './dist/domains/storage.js'; console.log(formatBytes('en-US', parseQuotaBytes('1', 'GB') ?? 0));`)
+  assert(storageCapacityBundle.code.length < 3000, `storage capacity tree-shake bundle too large: ${storageCapacityBundle.code.length} bytes`)
+  assert(!storageCapacityBundle.code.includes('safeParse'), 'storage capacity re-export retained valibot safeParse code')
+  assert(!storageCapacityBundle.code.includes('createApiClient'), 'storage capacity re-export retained openapi-fetch transport code')
+
   // 5a. Runtime smoke test simulating iOS WeChat Mini Program (zero DOM, wx, Fetch globals, TextEncoder, or TextDecoder).
   const minimalHostSmoke = `
     delete globalThis.TextEncoder;
@@ -221,6 +232,7 @@ async function main() {
     const { createWechatTransport } = await import(${JSON.stringify(pathToFileURL(path.join(distDir, 'transport', 'wechat.js')).href)});
     const { createCatalogDomain } = await import(${JSON.stringify(pathToFileURL(path.join(distDir, 'domains', 'catalog.js')).href)});
     const { createMediaDomain } = await import(${JSON.stringify(pathToFileURL(path.join(distDir, 'domains', 'media.js')).href)});
+    const { createSdkClient } = await import(${JSON.stringify(pathToFileURL(path.join(distDir, 'domains', 'client.js')).href)});
     let uploadedBytes = null;
     const transport = createWechatTransport({
       baseUrl: 'https://stuhelper.example.edu.cn',
@@ -274,6 +286,9 @@ async function main() {
     const bufRes = await catalog.client.GET('/api/v1/catalog/objects/{id}', { params: { path: { id: 'c1' } }, parseAs: 'arrayBuffer' });
     const decoded = new Uint8Array(bufRes.data);
     assert.ok(decoded.length > 0);
+    const sdk = createSdkClient({ transport, client: 'wechat_miniprogram' });
+    const sdkTyped = await sdk.catalog.client.GET('/api/v1/catalog/objects/{id}', { params: { path: { id: 'c1' } } });
+    assert.equal(sdkTyped.data?.name, '中文');
   `
   execFileSync(process.execPath, ['--input-type=module', '-e', noFetchSmoke], { stdio: 'inherit' })
 
