@@ -1,6 +1,7 @@
 import createClient, { type Client, type ClientOptions, type Middleware } from 'openapi-fetch'
 import { ApiError, buildApiError } from '../errors.js'
-import { guardCategoryForRequest, guardPassHeader, type GuardChallengeCoordinator } from '../guard.js'
+import { guardPassHeader, type GuardChallengeCoordinator } from '../guard.js'
+import { guardCategoryForRequest } from './guard-category.js'
 import { decodeUtf8, encodeUtf8 } from '../utf8.js'
 
 export const clientHeader = 'X-StuHelper-Client'
@@ -305,6 +306,20 @@ export class HttpClient {
     private readonly transport: Transport,
     private readonly options: HttpOptions = {},
   ) {}
+
+  /** Build ApiClientOptions sharing this HttpClient's transport, guard coordinator, and ETag cache. */
+  apiClientOptions(overrides: Partial<Omit<ApiClientOptions, 'transport'>> = {}): ApiClientOptions {
+    return {
+      transport: this.transport,
+      client: this.options.client,
+      guard: this.options.guard,
+      etagCache: this.options.etagCache,
+      onUnavailable: this.options.onUnavailable,
+      onDenied: this.options.onDenied,
+      defaultHeaders: this.options.defaultHeaders,
+      ...overrides,
+    }
+  }
 
   async raw(path: string, options: RequestOptions = {}): Promise<TransportResponse> {
     if (!path.startsWith('/api/')) throw new ApiError('invalid_input')
@@ -998,8 +1013,32 @@ export function unwrapApiResponse<TData>(
   ) {
     return undefined as TData
   }
-  throw buildApiError(result.response.status, result.error, {
+  let errBody: unknown = result.error
+  if (typeof errBody === 'string' && errBody.trim().startsWith('{')) {
+    try {
+      errBody = JSON.parse(errBody)
+    } catch {
+      // Leave raw string if not JSON.
+    }
+  }
+  throw buildApiError(result.response.status, errBody, {
     write: options.write,
     retryAfterHeader: result.response.headers.get('retry-after') ?? undefined,
   })
+}
+
+/**
+ * Unwrap an openapi-fetch response and validate its decoded JSON payload.
+ */
+export function unwrapValidated<T>(
+  result: { data?: unknown; error?: unknown; response: Response },
+  validate: Validator<T>,
+  options: { write?: boolean } = {},
+): T {
+  const data = unwrapApiResponse(result, options)
+  try {
+    return validate(data)
+  } catch {
+    throw new ApiError(options.write ? 'write_response_unrecognized' : 'incompatible', options.write === true, result.response.status)
+  }
 }

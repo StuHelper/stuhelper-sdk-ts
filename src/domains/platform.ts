@@ -31,3 +31,11 @@ export function createPlatformDomain(options: ApiClientOptions): PlatformDomain 
     policies: createApiClient<PlatformPolicyPaths>(options),
   }
 }
+
+export function fetchSystemCapabilities(client: Client<PlatformPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/system/capabilities', { signal })
+}
+
+export function fetchAdminModules(client: Client<PlatformPaths>, signal?: AbortSignal) {
+  return client.GET('/api/v1/admin/modules', { signal })
+}

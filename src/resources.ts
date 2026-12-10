@@ -1,5 +1,16 @@
 import { ApiError } from './errors.js'
-import { segment, type HttpClient, type Query } from './transport/index.js'
+import {
+  createResourcesDomain,
+  fetchOwnResourcesList,
+  fetchOwnResourcesSummary,
+  fetchResourceCategories,
+  fetchResourceDirectories,
+  fetchResourceItem,
+  fetchResourcesList,
+  resourceDownloadPath,
+  resourcePreviewPath,
+} from './domains/resources.js'
+import { unwrapValidated, type HttpClient, type Query } from './transport/index.js'
 
 export interface ResourceCategory {
   id: string
@@ -140,53 +151,43 @@ export function formatBytes(bytes: number | undefined): string {
 
 export class ResourcesClient {
   readonly http: HttpClient
+  private readonly client: ReturnType<typeof createResourcesDomain>
 
   constructor(http: HttpClient) {
     this.http = http
+    this.client = createResourcesDomain(http.apiClientOptions())
   }
 
   async categories(signal?: AbortSignal): Promise<ResourceCategory[]> {
-    const res = await this.http.json('/api/v1/resources/categories', parseCategories, {
-      query: { limit: 100 },
-      signal,
-    })
+    const res = unwrapValidated(await fetchResourceCategories(this.client, 100, signal), parseCategories)
     return [...res.items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   }
 
-  list(query: Query = {}, signal?: AbortSignal): Promise<ResourcePage> {
-    return this.http.json('/api/v1/resources', parseResourcePage, {
-      query: { limit: 20, ...query },
-      signal,
-    })
+  async list(query: Query = {}, signal?: AbortSignal): Promise<ResourcePage> {
+    return unwrapValidated(await fetchResourcesList(this.client, { limit: 20, ...query }, signal), parseResourcePage)
   }
 
-  mine(query: Query = {}, signal?: AbortSignal): Promise<ResourcePage> {
-    return this.http.json('/api/v1/resources/me', parseResourcePage, {
-      query: { limit: 20, ...query },
-      signal,
-    })
+  async mine(query: Query = {}, signal?: AbortSignal): Promise<ResourcePage> {
+    return unwrapValidated(await fetchOwnResourcesList(this.client, { limit: 20, ...query }, signal), parseResourcePage)
   }
 
-  mySummary(signal?: AbortSignal): Promise<OwnResourcesSummary> {
-    return this.http.json('/api/v1/resources/me/summary', parseSummary, { signal })
+  async mySummary(signal?: AbortSignal): Promise<OwnResourcesSummary> {
+    return unwrapValidated(await fetchOwnResourcesSummary(this.client, signal), parseSummary)
   }
 
-  item(id: string, signal?: AbortSignal): Promise<ResourceItem> {
-    return this.http.json(`/api/v1/resources/items/${segment(id)}`, parseResource, { signal })
+  async item(id: string, signal?: AbortSignal): Promise<ResourceItem> {
+    return unwrapValidated(await fetchResourceItem(this.client, id, signal), parseResource)
   }
 
-  directories(query: Query = {}, signal?: AbortSignal): Promise<ResourceDirectoryPage> {
-    return this.http.json('/api/v1/resources/directories', parseDirectoryPage, {
-      query: { limit: 50, ...query },
-      signal,
-    })
+  async directories(query: Query = {}, signal?: AbortSignal): Promise<ResourceDirectoryPage> {
+    return unwrapValidated(await fetchResourceDirectories(this.client, { limit: 50, ...query }, signal), parseDirectoryPage)
   }
 
   downloadPath(id: string): string {
-    return `/api/v1/resources/items/${segment(id)}/download`
+    return resourceDownloadPath(id)
   }
 
   previewPath(id: string): string {
-    return `/api/v1/resources/items/${segment(id)}/preview`
+    return resourcePreviewPath(id)
   }
 }

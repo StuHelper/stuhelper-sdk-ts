@@ -1,5 +1,16 @@
 import { ApiError } from './errors.js'
-import type { HttpClient } from './transport/index.js'
+import { createProfilesDomain, fetchCurrentProfile, putCurrentProfile } from './domains/profiles.js'
+import {
+  createSessionDomain,
+  deleteWechatMiniProgramBinding,
+  fetchAuthConsent,
+  fetchAuthSession,
+  postAcceptAuthConsent,
+  postSignOut,
+  postWechatMiniProgramExchange,
+  postWechatMiniProgramLogin,
+} from './domains/session.js'
+import { unwrapValidated, type HttpClient } from './transport/index.js'
 
 export type SessionState = 'loading' | 'guest' | 'consent' | 'member' | 'error'
 export type LegalDocumentId = 'terms' | 'privacy'
@@ -163,63 +174,60 @@ export function parseSignOutResult(value: unknown): SignOutResult {
 }
 
 export class SessionApi {
-  constructor(private readonly http: HttpClient) {}
+  private readonly sessionClient: ReturnType<typeof createSessionDomain>
+  private readonly authWriteClient: ReturnType<typeof createSessionDomain>
+  private readonly profilesClient: ReturnType<typeof createProfilesDomain>['client']
 
-  getSession(signal?: AbortSignal) {
-    return this.http.json('/api/v1/auth/session', parseSessionResponse, { signal, timeout: 10_000 })
+  constructor(http: HttpClient) {
+    this.sessionClient = createSessionDomain(http.apiClientOptions({ timeoutMs: 10_000 }))
+    this.authWriteClient = createSessionDomain(http.apiClientOptions({ timeoutMs: 15_000 }))
+    this.profilesClient = createProfilesDomain(http.apiClientOptions({ timeoutMs: 10_000 })).client
   }
 
-  consentStatus(signal?: AbortSignal) {
-    return this.http.json('/api/v1/auth/consent', parseLegalConsentStatus, { signal, timeout: 10_000 })
+  async getSession(signal?: AbortSignal) {
+    return unwrapValidated(await fetchAuthSession(this.sessionClient, signal), parseSessionResponse)
   }
 
-  acceptDocument(document_id: LegalDocumentId, doc: Pick<LegalConsentDocument, 'version' | 'digest'>) {
-    return this.http.json('/api/v1/auth/consent', parseLegalConsentStatus, {
-      method: 'POST',
-      body: { document_id, accepted: true, version: doc.version, digest: doc.digest },
-      timeout: 15_000,
-    })
+  async consentStatus(signal?: AbortSignal) {
+    return unwrapValidated(await fetchAuthConsent(this.sessionClient, signal), parseLegalConsentStatus)
   }
 
-  signOut(all: boolean) {
-    return this.http.json(`/api/v1/auth/${all ? 'logout-all' : 'logout'}`, parseSignOutResult, {
-      method: 'POST',
-      timeout: 10_000,
-    })
+  async acceptDocument(document_id: LegalDocumentId, doc: Pick<LegalConsentDocument, 'version' | 'digest'>) {
+    return unwrapValidated(
+      await postAcceptAuthConsent(this.authWriteClient, { document_id, accepted: true, version: doc.version, digest: doc.digest }),
+      parseLegalConsentStatus,
+      { write: true },
+    )
   }
 
-  currentProfile(signal?: AbortSignal) {
-    return this.http.json('/api/v1/profiles/me', parseProfile, { signal })
+  async signOut(all: boolean) {
+    return unwrapValidated(await postSignOut(this.sessionClient, all), parseSignOutResult, { write: true })
   }
 
-  saveProfile(body: ProfileUpdate, key: string) {
-    return this.http.json('/api/v1/profiles/me', parseProfile, { method: 'PUT', body, key, timeout: 10_000 })
+  async currentProfile(signal?: AbortSignal) {
+    return unwrapValidated(await fetchCurrentProfile(this.profilesClient, signal), parseProfile)
+  }
+
+  async saveProfile(body: ProfileUpdate, key: string) {
+    return unwrapValidated(await putCurrentProfile(this.profilesClient, body as unknown as Record<string, unknown>, key), parseProfile, { write: true })
   }
 
   /** Step 1 of WeChat Mini Program sign-in: exchange `wx.login()` code on the backend. */
-  wechatMiniProgramLogin(code: string) {
-    return this.http.json('/api/v1/auth/wechat/miniprogram/login', parseWechatLoginResult, {
-      method: 'POST',
-      body: { code },
-      timeout: 15_000,
-    })
+  async wechatMiniProgramLogin(code: string) {
+    return unwrapValidated(await postWechatMiniProgramLogin(this.authWriteClient, code), parseWechatLoginResult, { write: true })
   }
 
   /** Step 2 after `<web-view>` explicit Casdoor binding: atomically exchange one-time code for Bearer session. */
-  wechatMiniProgramExchange(bind_token: string, exchange_code: string) {
-    return this.http.json('/api/v1/auth/wechat/miniprogram/exchange', parseWechatExchangeResult, {
-      method: 'POST',
-      body: { bind_token, exchange_code },
-      timeout: 15_000,
-    })
+  async wechatMiniProgramExchange(bind_token: string, exchange_code: string) {
+    return unwrapValidated(await postWechatMiniProgramExchange(this.authWriteClient, bind_token, exchange_code), parseWechatExchangeResult, { write: true })
   }
 
   /** Unbind the current account's WeChat Mini Program identity with an idempotency key. */
-  unbindWechatMiniProgram(key: string) {
-    return this.http.json('/api/v1/auth/wechat/miniprogram/binding', (v) => {
+  async unbindWechatMiniProgram(key: string) {
+    return unwrapValidated(await deleteWechatMiniProgramBinding(this.authWriteClient, key), (v) => {
       if (!isObj(v)) throw new ApiError('incompatible')
       return v
-    }, { method: 'DELETE', key, timeout: 15_000 })
+    }, { write: true })
   }
 }
 

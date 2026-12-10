@@ -1,5 +1,6 @@
 import { ApiError } from './errors.js'
-import type { HttpClient } from './transport/index.js'
+import { createPlatformDomain, fetchAdminModules, fetchSystemCapabilities } from './domains/platform.js'
+import { unwrapValidated, type HttpClient } from './transport/index.js'
 
 export interface Capabilities {
   api_version: 1
@@ -58,14 +59,18 @@ export const feature = {
 } as const
 
 export class PlatformApi {
-  constructor(private readonly http: HttpClient) {}
+  private readonly domain: ReturnType<typeof createPlatformDomain>
 
-  capabilities(signal?: AbortSignal) {
-    return this.http.json('/api/v1/system/capabilities', parseCapabilities, { signal, timeout: 5000 })
+  constructor(http: HttpClient) {
+    this.domain = createPlatformDomain(http.apiClientOptions({ timeoutMs: 5000 }))
   }
 
-  modules(signal?: AbortSignal) {
-    return this.http.json('/api/v1/admin/modules', parseModules, { signal, timeout: 5000 })
+  async capabilities(signal?: AbortSignal) {
+    return unwrapValidated(await fetchSystemCapabilities(this.domain.public, signal), parseCapabilities)
+  }
+
+  async modules(signal?: AbortSignal) {
+    return unwrapValidated(await fetchAdminModules(this.domain.public, signal), parseModules)
   }
 }
 
