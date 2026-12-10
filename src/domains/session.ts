@@ -35,6 +35,8 @@ export function postWechatMiniProgramExchange(client: Client<SessionPaths>, bind
   return client.POST('/api/v1/auth/wechat/miniprogram/exchange', { body: { bind_token, exchange_code } })
 }
 
+export const wechatMiniProgramBindPath = '/api/v1/auth/wechat/miniprogram/bind' as const
+
 export function deleteWechatMiniProgramBinding(client: Client<SessionPaths>, key: string) {
   return client.DELETE('/api/v1/auth/wechat/miniprogram/binding', {
     params: { header: { 'Idempotency-Key': key } },
