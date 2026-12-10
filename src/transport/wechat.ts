@@ -1,5 +1,5 @@
 import { ApiError } from '../errors.js'
-import { guardPassHeader } from '../guard.js'
+import { guardCategoryForRequest, guardPassHeader } from '../guard.js'
 import { utf8ByteLength } from '../utf8.js'
 import { defaultErrorLimit, type Transport, type TransportRequest, type TransportResponse } from './index.js'
 
@@ -38,7 +38,7 @@ export interface WechatTokenStore {
 }
 
 export interface WechatGuardPassStore {
-  getPassToken(): string | null | undefined
+  getPassToken(category?: string): string | null | undefined
   clearPass?(): void
 }
 
@@ -74,6 +74,14 @@ function hasHeader(headers: Record<string, string>, name: string): boolean {
   return Object.keys(headers).some((key) => key.toLowerCase() === target)
 }
 
+function setHeaderCaseInsensitive(headers: Record<string, string>, name: string, value: string): void {
+  const target = name.toLowerCase()
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === target) delete headers[key]
+  }
+  headers[name] = value
+}
+
 /**
  * WeChat Mini Program transport using `wx.request`, opaque Bearer session tokens,
  * and optional X-Guard-Pass headers. Never sends browser cookies or CSRF headers,
@@ -89,9 +97,12 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
     if (req.signal?.aborted) {
       return Promise.reject(new ApiError('cancelled'))
     }
-    const header: Record<string, string> = {
-      ...config.defaultHeaders,
-      ...req.headers,
+    const header: Record<string, string> = {}
+    for (const [key, value] of Object.entries(config.defaultHeaders ?? {})) {
+      setHeaderCaseInsensitive(header, key, value)
+    }
+    for (const [key, value] of Object.entries(req.headers)) {
+      setHeaderCaseInsensitive(header, key, value)
     }
     for (const key of Object.keys(header)) {
       const lower = key.toLowerCase()
@@ -101,11 +112,14 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
     }
     const token = config.tokenStore?.getToken()
     if (token && !hasHeader(header, 'authorization')) {
-      header.Authorization = `Bearer ${token}`
+      setHeaderCaseInsensitive(header, 'Authorization', `Bearer ${token}`)
     }
-    const guardPass = config.guardPassStore?.getPassToken()
-    if (guardPass && !hasHeader(header, guardPassHeader)) {
-      header[guardPassHeader] = guardPass
+    const guardCategory = guardCategoryForRequest(req.url, req.method)
+    if (guardCategory && !hasHeader(header, guardPassHeader)) {
+      const guardPass = config.guardPassStore?.getPassToken(guardCategory)
+      if (guardPass) {
+        setHeaderCaseInsensitive(header, guardPassHeader, guardPass)
+      }
     }
 
     let data: string | ArrayBuffer | undefined
