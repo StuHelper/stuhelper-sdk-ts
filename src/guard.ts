@@ -78,13 +78,13 @@ function challengeLevelRank(level: string): number {
   return 1
 }
 
-function abortSignalPromise(signal: AbortSignal, error: ApiError): Promise<never> {
+function abortSignalPromise(signal: AbortSignal, getError: () => ApiError): Promise<never> {
   return new Promise<never>((_, reject) => {
     if (signal.aborted) {
-      reject(error)
+      reject(getError())
       return
     }
-    signal.addEventListener('abort', () => reject(error), { once: true })
+    signal.addEventListener('abort', () => reject(getError()), { once: true })
   })
 }
 
@@ -179,15 +179,15 @@ export class GuardChallengeCoordinator {
     return slot
   }
 
-  private reservePass(category?: string, minLevelRank = 1): string | undefined {
+  private reservePass(category?: string, minLevelRank = 1): { token: string; category: string; levelRank: number } | undefined {
     const slot = this.findPassSlot(category, minLevelRank)
     if (!slot) return undefined
     slot.remainingQuota--
-    const token = slot.token
+    const reserved = { token: slot.token, category: slot.category, levelRank: slot.levelRank }
     if (slot.remainingQuota <= 0) {
       this.passesByCategory.delete(slot.category)
     }
-    return token
+    return reserved
   }
 
   private acquireModalLock(signal: AbortSignal, cancelError: () => ApiError): Promise<() => void> {
@@ -280,9 +280,10 @@ export class GuardChallengeCoordinator {
       if (options.signal?.aborted || this.generation !== callGeneration) {
         throw new ApiError('cancelled')
       }
-      const sentToken = currentCategory === null
+      const sentPass = currentCategory === null
         ? undefined
         : this.reservePass(currentCategory ?? this.lastCategory)
+      const sentToken = sentPass?.token
       try {
         return await operation(sentToken)
       } catch (error) {
@@ -296,12 +297,14 @@ export class GuardChallengeCoordinator {
         currentCategory = challenge.category
         const requiredRank = challengeLevelRank(challenge.level)
 
-        // If the exact token we sent was rejected for this category/level, remove it.
+        // Track rejections of the exact pass we sent (even when remainingQuota hit 0 and deleted the slot).
         const stored = this.passesByCategory.get(challenge.category)
-        if (sentToken && stored?.token === sentToken && stored.levelRank >= requiredRank) {
-          this.passesByCategory.delete(challenge.category)
+        if (sentPass && sentPass.category === challenge.category && sentPass.levelRank >= requiredRank) {
+          if (stored?.token === sentPass.token) {
+            this.passesByCategory.delete(challenge.category)
+          }
           sameTokenFailures++
-          if (sameTokenFailures > this.maxReplayAttempts) {
+          if (sameTokenFailures >= this.maxReplayAttempts) {
             throw error
           }
         }
@@ -387,7 +390,7 @@ export class GuardChallengeCoordinator {
         const already = this.findPassSlot(challenge.category, requiredRank)
         if (already) return already
 
-        const abortPromise = abortSignalPromise(controller.signal, currentCancelError())
+        const abortPromise = abortSignalPromise(controller.signal, currentCancelError)
         const proof = await Promise.race([
           this.options.onChallenge(challenge, controller.signal),
           abortPromise,

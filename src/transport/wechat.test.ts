@@ -31,6 +31,32 @@ describe('WechatTransport', () => {
     expect(captured?.header['Idempotency-Key']).toBe('idem-1')
     expect(captured?.header.Cookie).toBeUndefined()
     expect(captured?.header['X-CSRF-Token']).toBeUndefined()
+    expect(transport.getScopeKey?.()).not.toContain('mp_session_token_123')
+    expect(transport.getScopeKey?.()).toBe('wechat:s1')
+  })
+
+  it('changes opaque scope key when bearer token rotates or clears without leaking token', () => {
+    let token = ''
+    const transport = createWechatTransport({
+      baseUrl: 'https://stuhelper.example.edu.cn',
+      tokenStore: { getToken: () => token },
+      request(opts) {
+        opts.success({ statusCode: 200, data: '{}' })
+      },
+    })
+    expect(transport.getScopeKey?.()).toBe('wechat:anon')
+    token = 'secret_token_a'
+    const scopeA = transport.getScopeKey?.()
+    expect(scopeA).toBe('wechat:s1')
+    expect(transport.getScopeKey?.()).toBe(scopeA)
+    token = 'secret_token_b'
+    const scopeB = transport.getScopeKey?.()
+    expect(scopeB).toBe('wechat:s2')
+    expect(scopeB).not.toContain('secret_token')
+    token = ''
+    expect(transport.getScopeKey?.()).toBe('wechat:anon')
+    token = 'secret_token_a'
+    expect(transport.getScopeKey?.()).toBe('wechat:s3')
   })
 
   it('maps 401/503/429 and timeout/abort failures to ApiError and hooks', async () => {
