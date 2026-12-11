@@ -494,4 +494,31 @@ describe('GUARD-REPLAY-01 403 challenge_required suspend and replay coordinator'
       },
     ])
   })
+
+  it('trips replay breaker when server rejects a pass with remaining_quota === 1', async () => {
+    let challengeCount = 0
+    const coordinator = createGuardCoordinator({
+      maxReplayAttempts: 1,
+      onChallenge: async () => {
+        challengeCount++
+        return { ticket: `t_q1_${challengeCount}`, randstr: `r_q1_${challengeCount}` }
+      },
+      verifyChallenge: async () => ({
+        pass_token: `gp_q1_${challengeCount}`,
+        expires_at: '2099-12-09T12:10:00Z',
+        remaining_quota: 1,
+      }),
+    })
+    const transport: Transport = async (): Promise<TransportResponse> => ({
+      status: 403,
+      headers: { 'content-type': 'application/problem+json' },
+      json: challenge403Body('chg_q1', 'review.read', 'L1'),
+    })
+    const http = new HttpClient(transport, { guard: coordinator })
+    await expect(http.json('/api/v1/reviews/1', (v) => v)).rejects.toMatchObject({
+      code: 'challenge_required',
+      status: 403,
+    })
+    expect(challengeCount).toBe(1)
+  })
 })

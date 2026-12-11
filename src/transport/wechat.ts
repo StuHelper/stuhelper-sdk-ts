@@ -203,6 +203,19 @@ export function createWechatTransport(config: WechatTransportConfig): Transport 
     })
   }
 
-  transport.getScopeKey = () => `wechat:${config.tokenStore?.getToken() ?? ''}`
+  let lastToken = ''
+  let tokenEpoch = 0
+  transport.getScopeKey = () => {
+    const token = config.tokenStore?.getToken() ?? ''
+    if (!token) {
+      lastToken = ''
+      return 'wechat:anon'
+    }
+    if (token !== lastToken) {
+      lastToken = token
+      tokenEpoch += 1
+    }
+    return `wechat:s${tokenEpoch}`
+  }
   return transport
 }

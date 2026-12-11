@@ -169,7 +169,8 @@ export class EtagMemoryCache {
     const cookie = headerOf(headers, 'cookie') ?? ''
     const lang = headerOf(headers, 'accept-language') ?? ''
     const encoding = headerOf(headers, 'x-review-text-encoding') ?? ''
-    return `${scope}\0${method}\0${url}\0${auth}\0${cookie}\0${lang}\0${encoding}`
+    const resourceFiles = headerOf(headers, 'x-stuhelper-resource-files') ?? ''
+    return `${scope}\0${method}\0${url}\0${auth}\0${cookie}\0${lang}\0${encoding}\0${resourceFiles}`
   }
 
   /** Capture cache key, epoch, scope, and any existing entry BEFORE sending a request. */
