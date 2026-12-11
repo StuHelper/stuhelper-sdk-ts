@@ -1,4 +1,5 @@
 import {
+  communityMediaUrl,
   createCommunityDomain,
   deleteBoyaMaterial,
   deleteCommunityComment,
@@ -8,6 +9,7 @@ import {
   fetchBoyaCourse,
   fetchBoyaCourses,
   fetchBoyaMaterials,
+  fetchCommunityAdminEntry,
   fetchCommunityComments,
   fetchCommunityPost,
   fetchCommunityPosts,
@@ -41,6 +43,7 @@ export type CommunityState = Schemas['State']
 export type CommunityAuthor = Schemas['Author']
 export type CommunityPost = Schemas['Post']
 export type CommunityComment = Schemas['Comment']
+export type CommunityAdminEntry = Schemas['AdminEntry']
 export type CommunityPostPage = Schemas['PostPage']
 export type CommunityCommentPage = Schemas['CommentPage']
 export type CommunityPostInput = Schemas['CreatePost']
@@ -206,7 +209,11 @@ function page<T>(item: Validator<T>): Validator<{ items: T[]; next_cursor?: stri
 const parsePost = identified<CommunityPost>((item) => nonempty(item.school_id) && nonempty(item.zone) && nonempty(item.channel)
   && state(item.state) && integer(item.revision, 1) && nonempty(item.created_at) && nonempty(item.updated_at))
 const parseComment = identified<CommunityComment>((item) => nonempty(item.post_id) && nonempty(item.school_id) && nonempty(item.body)
-  && typeof item.anonymous === 'boolean' && record(item.author) && state(item.state) && integer(item.revision, 1) && nonempty(item.created_at))
+  && typeof item.anonymous === 'boolean' && (item.is_post_author === undefined || typeof item.is_post_author === 'boolean')
+  && record(item.author) && state(item.state) && integer(item.revision, 1) && nonempty(item.created_at))
+const parseAdminEntry = identified<CommunityAdminEntry>((item) => (item.kind === 'community_post' || item.kind === 'community_comment' || item.kind === 'boya_material')
+  && nonempty(item.school_id) && typeof item.anonymous === 'boolean' && record(item.author)
+  && state(item.state) && integer(item.revision, 1) && nonempty(item.created_at) && nonempty(item.updated_at))
 const parseCourse = identified<BoyaCourse>((item) => nonempty(item.school_id) && nonempty(item.external_id) && nonempty(item.course_name)
   && integer(item.material_image_count, 0) && integer(item.post_count, 0) && integer(item.report_count, 0)
   && Array.isArray(item.attendance_tags) && item.attendance_tags.every(attendanceTag) && nonempty(item.synced_at)
@@ -378,4 +385,10 @@ export class CommunityClient {
       { write: true },
     )
   }
+
+  async getAdminEntry(id: string, signal?: AbortSignal): Promise<CommunityAdminEntry> {
+    return unwrapValidated(await fetchCommunityAdminEntry(this.client, id, signal), parseAdminEntry)
+  }
 }
+
+export { communityMediaUrl }

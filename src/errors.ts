@@ -169,7 +169,7 @@ export class ApiError extends Error {
 }
 
 export function normalizeCode(code: string): string {
-  const accessCode = /^(?:billing|qq_binding|favorites|search|notifications|open_platform|session)_(unauthenticated|authentication_required|forbidden|permission_denied|rate_limited)$/.exec(code)?.[1]
+  const accessCode = /^(?:billing|community|qq_binding|favorites|search|notifications|open_platform|session)_(unauthenticated|authentication_required|forbidden|permission_denied|rate_limited)$/.exec(code)?.[1]
   const bare = accessCode ?? modulePrefix.exec(code)?.[1] ?? code
   return aliases[bare] ?? bare
 }

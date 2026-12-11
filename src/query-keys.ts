@@ -220,6 +220,10 @@ export const queryKeys = {
       scopedKey(scope, 'community', 'boya-course', { id }),
     boyaMaterials: (scope: QueryScope | undefined, courseId: string, params?: Record<string, unknown>) =>
       scopedKey(scope, 'community', 'boya-materials', { courseId, ...params }),
+    adminEntry: (scope: QueryScope | undefined, id: string) =>
+      scopedKey(scope, 'community', 'admin-entry', { id }),
+    media: (scope: QueryScope | undefined, refId: string) =>
+      scopedKey(scope, 'community', 'media', { refId }),
   },
 
   admin: {

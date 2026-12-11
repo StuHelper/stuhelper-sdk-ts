@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CommunityClient, type BoyaMaterialInput } from './community.js'
+import { CommunityClient, communityMediaUrl, type BoyaMaterialInput } from './community.js'
+import { normalizeCode } from './errors.js'
 import { HttpClient, type TransportRequest } from './transport/index.js'
 
 const base = '/api/v1/community'
@@ -315,5 +316,13 @@ describe('CommunityClient', () => {
     })), school)
     await expect(malformed.reportBoyaMaterial('material', report, 'report-retry')).rejects
       .toMatchObject({ code: 'write_response_unrecognized', uncertain: true })
+  })
+
+  it('normalizes community access codes while keeping community_content_blocked intact and formats media URL', () => {
+    expect(normalizeCode('community_unauthenticated')).toBe('unauthenticated')
+    expect(normalizeCode('community_forbidden')).toBe('forbidden')
+    expect(normalizeCode('community_rate_limited')).toBe('rate_limited')
+    expect(normalizeCode('community_content_blocked')).toBe('community_content_blocked')
+    expect(communityMediaUrl('ref-1/2')).toBe('/api/v1/community/media/ref-1%2F2')
   })
 })

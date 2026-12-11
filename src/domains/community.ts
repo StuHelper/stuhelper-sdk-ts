@@ -289,3 +289,18 @@ export function postBoyaMaterialReport(
     signal,
   })
 }
+
+export function fetchCommunityAdminEntry(
+  client: Client<CommunityPaths>,
+  id: string,
+  signal?: AbortSignal,
+) {
+  return client.GET('/api/v1/community/admin/entries/{id}', {
+    params: { path: { id } },
+    signal,
+  })
+}
+
+export function communityMediaUrl(refId: string): string {
+  return `/api/v1/community/media/${encodeURIComponent(refId)}`
+}

@@ -1,13 +1,13 @@
 {
   "repository": "StuHelper/stuhelper-profiles",
-  "revision": "bd1f5b152afdea93566e55594183f59f5b3df740",
+  "revision": "934b8f54b702a7eefdc57293e2cf96008673dec7",
   "version": "0.8.0",
   "files": {
     "contracts/profiles.openapi.json": "contracts/profiles.openapi.json",
     "sdk/profiles.gen.ts": "src/generated/profiles.gen.ts"
   },
   "sha256": {
-    "contracts/profiles.openapi.json": "85873f39cf826129cbd239c7ee18a33eca656e1f044095af918ce64712c40eff",
-    "src/generated/profiles.gen.ts": "6743b4a2b4cb5adbf57cd3e4ce55e91eeadbbf755f23806cc2d2dd4f8e879cf5"
+    "contracts/profiles.openapi.json": "d227412bfceb1212afa991ffcfb9f93b61d99823aacab4f5c981c2dfe43d7471",
+    "src/generated/profiles.gen.ts": "46ed23cbbb3e6e523da0b47af9a0569e627392be8c51bd034dc43614fc8458da"
   }
 }

@@ -5596,7 +5596,8 @@
                 "qq-binding",
                 "verification",
                 "legal",
-                "notifications"
+                "notifications",
+                "community"
               ]
             },
             "uniqueItems": true,
@@ -7131,6 +7132,10 @@
             "format": "date-time"
           },
           "pending_reviews": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pending_community": {
             "type": "integer",
             "minimum": 0
           },

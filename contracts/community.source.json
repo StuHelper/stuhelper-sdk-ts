@@ -1,13 +1,13 @@
 {
   "repository": "StuHelper/stuhelper-community",
-  "revision": "f848fb8366aa03a84d1784b5c3cf364bcd57b67a",
+  "revision": "88b5b8a011b4bc86aa69f3eb27d3b4442ffe53db",
   "version": "0.1.0",
   "files": {
     "contracts/community.openapi.json": "contracts/community.openapi.json",
     "sdk/community.gen.ts": "src/generated/community.gen.ts"
   },
   "sha256": {
-    "contracts/community.openapi.json": "f0e4bb10366f3c0078df63d51fa723d433f696d2420721dd2e22d8b2abeffc3f",
-    "src/generated/community.gen.ts": "1e31337bfbeacf422ccd89a7e6fe7bdeb16f9f3383113aadbbe7b685257b42e9"
+    "contracts/community.openapi.json": "11ef40678d5ec0dab8027e6181962f78a2a39251c75415a9257c561c9cab9281",
+    "src/generated/community.gen.ts": "ee51c6e3a49675e4b797d67167af64793e2a0946295f2aa4468ce656ec553351"
   }
 }
