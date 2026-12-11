@@ -74,6 +74,10 @@
       "types": "./dist/academic.d.ts",
       "default": "./dist/academic.js"
     },
+    "./community": {
+      "types": "./dist/community.d.ts",
+      "default": "./dist/community.js"
+    },
     "./favorites": {
       "types": "./dist/favorites.d.ts",
       "default": "./dist/favorites.js"
