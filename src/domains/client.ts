@@ -5,6 +5,7 @@ import {
   type GuardCoordinatorOptions,
 } from '../guard.js'
 import type { paths as BillingPaths } from '../generated/billing.gen.js'
+import type { paths as CommunityPaths } from '../generated/community.gen.js'
 import type { paths as FavoritesPaths } from '../generated/favorites.gen.js'
 import type { paths as GroupsPaths } from '../generated/groups.gen.js'
 import type { paths as LegalPaths } from '../generated/legal.gen.js'
@@ -26,6 +27,7 @@ import {
 import { createAdminDomain, type AdminDomain } from './admin.js'
 import { createBillingDomain } from './billing.js'
 import { createCatalogDomain, type CatalogDomain } from './catalog.js'
+import { createCommunityDomain } from './community.js'
 import { createFavoritesDomain } from './favorites.js'
 import { createGroupsDomain } from './groups.js'
 import { createGuardDomain, type GuardDomain } from './guard.js'
@@ -72,6 +74,7 @@ export interface SdkClient {
   readonly storage: StorageDomain
   readonly verification: VerificationDomain
   readonly profiles: ProfilesDomain
+  readonly community: Client<CommunityPaths>
   readonly favorites: Client<FavoritesPaths>
   readonly notifications: Client<NotificationsPaths>
   readonly search: Client<SearchPaths>
@@ -152,6 +155,7 @@ export function createSdkClient(options: SdkClientOptions): SdkClient {
     storage: createStorageDomain(sharedOptions),
     verification: createVerificationDomain(sharedOptions),
     profiles: createProfilesDomain(sharedOptions),
+    community: createCommunityDomain(sharedOptions),
     favorites: createFavoritesDomain(sharedOptions),
     notifications: createNotificationsDomain(sharedOptions),
     search: createSearchDomain(sharedOptions),

@@ -188,6 +188,13 @@ export const modules = {
       'sdk/guard.gen.ts': 'src/generated/guard.gen.ts',
     },
   },
+  community: {
+    repo: 'community',
+    files: {
+      'contracts/community.openapi.json': 'contracts/community.openapi.json',
+      'sdk/community.gen.ts': 'src/generated/community.gen.ts',
+    },
+  },
 }
 
 const digest = (content) => crypto.createHash('sha256').update(content).digest('hex')

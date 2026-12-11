@@ -208,6 +208,20 @@ export const queryKeys = {
     task: (scope: QueryScope | undefined, id: string) => scopedKey(scope, 'moderation', 'task', { id }),
   },
 
+  community: {
+    all: (scope?: QueryScope) => scopedKey(scope, 'community'),
+    posts: (scope?: QueryScope, params?: Record<string, unknown>) => scopedKey(scope, 'community', 'posts', params),
+    post: (scope: QueryScope | undefined, id: string) => scopedKey(scope, 'community', 'post', { id }),
+    comments: (scope: QueryScope | undefined, postId: string, params?: Record<string, unknown>) =>
+      scopedKey(scope, 'community', 'comments', { postId, ...params }),
+    boyaCourses: (scope?: QueryScope, params?: Record<string, unknown>) =>
+      scopedKey(scope, 'community', 'boya-courses', params),
+    boyaCourse: (scope: QueryScope | undefined, id: string) =>
+      scopedKey(scope, 'community', 'boya-course', { id }),
+    boyaMaterials: (scope: QueryScope | undefined, courseId: string, params?: Record<string, unknown>) =>
+      scopedKey(scope, 'community', 'boya-materials', { courseId, ...params }),
+  },
+
   admin: {
     all: (scope?: QueryScope) => scopedKey(scope, 'admin'),
     overview: (scope?: QueryScope, params?: Record<string, unknown>) => scopedKey(scope, 'admin', 'overview', params),
