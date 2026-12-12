@@ -36,7 +36,7 @@ const notification = v.object({
   source_module: v.string(), target: v.object({ kind: v.string(), id: v.string() }),
   title_key: v.string(), title_params: v.record(v.string(), v.string()),
   created_at: rfc3339Schema, updated_at: v.optional(rfc3339Schema), read_at: v.nullable(rfc3339Schema),
-  target_status: v.picklist(['accessible', 'inaccessible', 'unavailable']), count,
+  target_status: v.picklist(['accessible', 'inaccessible', 'unavailable']), count: v.pipe(v.number(), v.integer(), v.minValue(1)),
 })
 const page = v.object({ items: v.array(notification), next_cursor: v.string() })
 

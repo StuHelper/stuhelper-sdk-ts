@@ -123,11 +123,10 @@ function parseResource(v: unknown): ResourceItem {
 }
 
 function parseSummary(v: unknown): OwnResourcesSummary {
-  if (!isRecord(v)) throw new ApiError('incompatible')
-  return {
-    total: typeof v.total === 'number' ? v.total : 0,
-    published: typeof v.published === 'number' ? v.published : 0,
-  }
+  if (!isRecord(v) || typeof v.resource_count !== 'number' || typeof v.published_count !== 'number'
+    || !Number.isSafeInteger(v.resource_count) || !Number.isSafeInteger(v.published_count)
+    || v.published_count < 0 || v.resource_count < v.published_count) throw new ApiError('incompatible')
+  return { total: v.resource_count, published: v.published_count }
 }
 
 export function localCategoryName(names: Record<string, string> | undefined, locale = 'zh-CN'): string {

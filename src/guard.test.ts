@@ -495,6 +495,22 @@ describe('GUARD-REPLAY-01 403 challenge_required suspend and replay coordinator'
     ])
   })
 
+  it('shows one fresh challenge when a previous call left a rejected cached pass', async () => {
+    let prompts = 0
+    const guard = createGuardCoordinator({
+      onChallenge: async () => ({ ticket: String(++prompts), randstr: 'fixture' }),
+      verifyChallenge: async () => ({ pass_token: 'fresh-' + prompts, expires_at: '2099-12-09T12:10:00Z', remaining_quota: 4 }),
+    })
+    let attempts = 0
+    const http = new HttpClient(async () => ++attempts % 2 === 1
+      ? { status: 403, headers: {}, json: challenge403Body('challenge-' + attempts, 'review.read', 'L1') }
+      : { status: 200, headers: {}, json: { ok: true } }, { guard })
+    for (const url of ['/api/v1/reviews/1', '/api/v1/reviews/2']) {
+      await expect(http.json(url, value => value)).resolves.toEqual({ ok: true })
+    }
+    expect(prompts).toBe(2)
+  })
+
   it('trips replay breaker when server rejects a pass with remaining_quota === 1', async () => {
     let challengeCount = 0
     const coordinator = createGuardCoordinator({

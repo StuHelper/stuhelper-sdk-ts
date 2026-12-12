@@ -1,3 +1,5 @@
+import { ResourcesClient } from './resources.js'
+import { AcademicClient } from './academic.js'
 import { describe, expect, it } from 'vitest'
 import type { components as Notifications } from './generated/notifications.gen.js'
 import type { components as Favorites } from './generated/favorites.gen.js'
@@ -52,7 +54,7 @@ it('encodes a single favorite target list with escaped commas inside ids', async
     query = request.url
     return { status: 200, headers: {}, json: { items: [] } }
   }))
-  await api.lookup('resource', ['a', 'b,c'])
+  await api.lookup('resource', ['a', ' ', 'b,c'])
   expect(query).toContain('target_ids=a,b%2Cc')
 })
 
@@ -64,6 +66,7 @@ it('keeps notification read state and the server cursor and rejects invalid time
     count: 2, read_at: null, created_at: '2026-12-03T00:00:00Z',
     target: { kind: 'review', id: 'review' }, target_status: 'accessible',
   } satisfies Notifications['schemas']['Notification']
+  await expect(new NotificationsClient(response({ items: [{...notice, count: 0}], next_cursor: '' })).list()).rejects.toMatchObject({code:'incompatible'})
   const page = { items: [notice], next_cursor: 'next' }
   await expect(new NotificationsClient(response(page)).list()).resolves.toEqual({ items: [notice], next: 'next' })
   await expect(new NotificationsClient(response({ ...page, items: [{ ...notice, read_at: true }] })).list())
@@ -120,4 +123,25 @@ it('validates folder changes, notification deletion and preferences using server
   await expect(new NotificationsClient(response(prefs)).savePreferences({ reply_enabled: true })).resolves.toEqual(prefs)
   await expect(new NotificationsClient(response({})).savePreferences({ reply_enabled: true }))
     .rejects.toMatchObject({ code: 'write_response_unrecognized' })
+})
+
+it('reads the provider resource counters and rejects missing fields', async () => {
+  await expect(new ResourcesClient(response({resource_count: 7, published_count: 4})).mySummary())
+    .resolves.toEqual({total: 7, published: 4})
+  await expect(new ResourcesClient(response({})).mySummary()).rejects.toMatchObject({code:'incompatible'})
+})
+
+it('continues academic pagination past ten pages and detects cursor cycles', async () => {
+  let n = 0
+  const academic = new AcademicClient(new HttpClient(async () => ({
+    status: 200, headers: {}, json: {items: [], next: ++n < 12 ? String(n) : ''},
+  })))
+  await expect(academic.mySchedule('term')).resolves.toEqual([])
+  expect(n).toBe(12)
+  n = 0
+  const cyclic = new AcademicClient(new HttpClient(async () => ({
+    status: 200, headers: {}, json: {items: [], next: String(++n % 2)},
+  })))
+  await expect(cyclic.mySchedule('term')).rejects.toMatchObject({ code: 'incompatible' })
+  expect(n).toBe(3)
 })

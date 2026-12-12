@@ -229,7 +229,8 @@ export class AcademicClient {
   async myEnrollments(signal?: AbortSignal, projectSports = false): Promise<Enrollment[]> {
     const items: Enrollment[] = []
     let after = ''
-    for (let page = 0; page < 10; page++) {
+    const seen = new Set<string>()
+    for (;;) {
       const rows = unwrapValidated(
         await fetchMyEnrollments(this.catalogClient, {
           after: after || undefined,
@@ -242,26 +243,27 @@ export class AcademicClient {
       items.push(...rows)
       if (rows.length < 100) return items
       const last = rows.at(-1)?.id ?? ''
-      if (!last || last === after) throw new ApiError('incompatible')
+      if (!last || seen.has(last)) throw new ApiError('incompatible')
+      seen.add(last)
       after = last
     }
-    throw new ApiError('capacity_exceeded')
   }
 
   async mySchedule(termId: string, signal?: AbortSignal): Promise<OwnSchedule[]> {
     const items: OwnSchedule[] = []
     let after = ''
-    for (let page = 0; page < 10; page++) {
+    const seen = new Set<string>()
+    for (;;) {
       const result = unwrapValidated(
         await fetchMySchedule(this.catalogClient, { term_id: termId, after: after || undefined, limit: 100 }, signal),
         parseSchedulePage,
       )
       items.push(...result.items)
       if (!result.next) return items
-      if (result.next === after) throw new ApiError('incompatible')
+      if (seen.has(result.next)) throw new ApiError('incompatible')
+      seen.add(result.next)
       after = result.next
     }
-    throw new ApiError('capacity_exceeded')
   }
 
   async reviews(query: Query, signal?: AbortSignal) {

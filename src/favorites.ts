@@ -84,7 +84,7 @@ export class FavoritesClient {
 
   async lookup(kind: FavoriteKind, targets: string[], signal?: AbortSignal): Promise<Map<string, Favorite>> {
     const found = new Map<string, Favorite>()
-    const unique = [...new Set(targets.filter(Boolean))]
+    const unique = [...new Set(targets.filter(id => id.trim()))]
     for (let start = 0; start < unique.length; start += favoritePageSize) {
       const ids = unique.slice(start, start + favoritePageSize)
       const items = await collectPages(async after => unwrapValidated(

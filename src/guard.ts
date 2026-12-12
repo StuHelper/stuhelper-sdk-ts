@@ -303,7 +303,8 @@ export class GuardChallengeCoordinator {
           if (stored?.token === sentPass.token) {
             this.passesByCategory.delete(challenge.category)
           }
-          sameTokenFailures++
+          // A pass inherited from a previous call is not a replay of this one.
+          if (challengeCycles > 0) sameTokenFailures++
           if (sameTokenFailures >= this.maxReplayAttempts) {
             throw error
           }
