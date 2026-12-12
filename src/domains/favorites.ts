@@ -1,5 +1,5 @@
 import type { Client } from 'openapi-fetch'
-import type { components as FavoritesComponents, paths as FavoritesPaths } from '../generated/favorites.gen.js'
+import type { components as FavoritesComponents, operations, paths as FavoritesPaths } from '../generated/favorites.gen.js'
 import { createApiClient, type ApiClientOptions } from '../transport/index.js'
 
 export type { FavoritesComponents, FavoritesPaths }
@@ -12,8 +12,11 @@ export function fetchFavoriteFolders(client: Client<FavoritesPaths>, query: { af
   return client.GET('/api/v1/favorites/folders', { params: { query }, signal })
 }
 
-export function fetchFavoriteItems(client: Client<FavoritesPaths>, query: Record<string, unknown>, signal?: AbortSignal) {
-  return client.GET('/api/v1/favorites/items', { params: { query: query as never }, signal })
+export function fetchFavoriteItems(client: Client<FavoritesPaths>, query: NonNullable<operations['listFavorites']['parameters']['query']>, signal?: AbortSignal) {
+  return client.GET('/api/v1/favorites/items', {
+    params: { query }, signal,
+    querySerializer: { array: { style: 'form', explode: false } },
+  })
 }
 
 export function postFavoriteFolder(client: Client<FavoritesPaths>, body: { name: string }, key: string) {
@@ -23,10 +26,10 @@ export function postFavoriteFolder(client: Client<FavoritesPaths>, body: { name:
   })
 }
 
-export function postFavoriteItem(client: Client<FavoritesPaths>, body: { kind: string; target_id: string; folder_id?: string }, key: string) {
+export function postFavoriteItem(client: Client<FavoritesPaths>, body: FavoritesComponents['schemas']['Add'], key: string) {
   return client.POST('/api/v1/favorites/items', {
     params: { header: { 'Idempotency-Key': key } },
-    body: body as never,
+    body,
   })
 }
 

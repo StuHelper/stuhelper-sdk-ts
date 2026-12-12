@@ -1,4 +1,6 @@
-import { ApiError } from './errors.js'
+import * as v from 'valibot'
+import { parseWith, rfc3339Schema } from './validators.js'
+import type { components, operations } from './generated/favorites.gen.js'
 import {
   createFavoritesDomain,
   fetchFavoriteFolders,
@@ -10,64 +12,33 @@ import {
 } from './domains/favorites.js'
 import { unwrapValidated, type HttpClient } from './transport/index.js'
 
-export type FavoriteKind = 'course' | 'teacher' | 'resource' | 'review'
-export type FavoriteSort = 'newest' | 'name'
+type Schemas = components['schemas']
+export type Favorite = Schemas['Item']
+export type FavoriteKind = Favorite['kind']
+export type Folder = Schemas['Folder']
+export type FavoriteQuery = Omit<NonNullable<operations['listFavorites']['parameters']['query']>, 'target_ids'>
+export type FavoriteSort = NonNullable<FavoriteQuery['sort']>
 
-export interface Folder {
-  id: string
-  name: string
-  revision: number
-  is_default?: boolean
-  [key: string]: unknown
-}
+const id = v.pipe(v.string(), v.minLength(1))
+const count = v.pipe(v.number(), v.integer(), v.minValue(0))
+const revision = v.pipe(v.number(), v.integer(), v.minValue(1))
+const folder = v.object({
+  id, name: v.string(), is_default: v.boolean(), revision, item_count: count,
+  kind_counts: v.object({ course: count, teacher: count, resource: count }),
+})
+const item = v.object({
+  id, kind: v.picklist(['course', 'teacher', 'resource']), title: v.string(),
+  target_id: id, folder_id: id, revision, created_at: rfc3339Schema,
+})
+const folders = v.object({ items: v.array(folder), next: v.optional(v.string()) })
+const items = v.object({ items: v.array(item), next: v.optional(v.string()) })
+const removed = v.object({ id: v.string(), removed: v.boolean() })
 
-export interface Favorite {
-  id: string
-  kind: FavoriteKind
-  target_id: string
-  target_name?: string
-  folder_id?: string
-  revision: number
-  created_at?: string
-  [key: string]: unknown
-}
-
-export interface FavoriteQuery {
-  kind?: FavoriteKind
-  folder_id?: string
-  q?: string
-  sort?: FavoriteSort
-  after?: string
-  limit?: number
-}
-
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
-const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0
-
-function parseFolder(v: unknown): Folder {
-  if (!isObj(v) || !isStr(v.id) || typeof v.name !== 'string' || typeof v.revision !== 'number') throw new ApiError('incompatible')
-  return v as Folder
-}
-
-function parseFolders(v: unknown): { items: Folder[]; next?: string } {
-  if (!isObj(v) || !Array.isArray(v.items)) throw new ApiError('incompatible')
-  return v as { items: Folder[]; next?: string }
-}
-
-function parseItem(v: unknown): Favorite {
-  if (!isObj(v) || !isStr(v.id) || !isStr(v.target_id) || typeof v.revision !== 'number') throw new ApiError('incompatible')
-  return v as Favorite
-}
-
-function parseItems(v: unknown): { items: Favorite[]; next?: string } {
-  if (!isObj(v) || !Array.isArray(v.items)) throw new ApiError('incompatible')
-  return v as { items: Favorite[]; next?: string }
-}
-
-function parseRemoved(v: unknown): { removed: boolean } {
-  if (!isObj(v)) throw new ApiError('incompatible')
-  return { removed: true }
-}
+const parseFolder = (value: unknown): Folder => parseWith(folder, value, 'incompatible')
+const parseItem = (value: unknown): Favorite => parseWith(item, value, 'incompatible')
+const parseFolders = (value: unknown): Schemas['Folders'] => parseWith(folders, value, 'incompatible')
+const parseItems = (value: unknown): Schemas['Items'] => parseWith(items, value, 'incompatible')
+const parseRemoved = (value: unknown): Schemas['Removed'] => parseWith(removed, value, 'incompatible')
 
 export const favoritePageSize = 100
 
@@ -111,7 +82,7 @@ export class FavoritesClient {
         const result = unwrapValidated(
           await fetchFavoriteItems(this.client, {
             kind,
-            target_ids: ids.join(','),
+            target_ids: ids,
             limit: favoritePageSize,
             after: after || undefined,
           }, signal),
@@ -129,7 +100,7 @@ export class FavoritesClient {
     return unwrapValidated(await postFavoriteFolder(this.client, body, key), parseFolder, { write: true })
   }
 
-  async add(body: { kind: FavoriteKind; target_id: string; folder_id?: string }, key: string) {
+  async add(body: Schemas['Add'], key: string) {
     return unwrapValidated(await postFavoriteItem(this.client, body, key), parseItem, { write: true })
   }
 
