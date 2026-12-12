@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { ApiError } from './errors.js'
 import { parseWith, rfc3339Schema } from './validators.js'
 import type { components, operations } from './generated/favorites.gen.js'
 import {
@@ -6,6 +7,8 @@ import {
   fetchFavoriteFolders,
   fetchFavoriteItems,
   postFavoriteFolder,
+  postFavoriteFolderDelete,
+  postFavoriteFolderRename,
   postFavoriteItem,
   postFavoriteItemMove,
   postFavoriteItemRemove,
@@ -42,6 +45,21 @@ const parseRemoved = (value: unknown): Schemas['Removed'] => parseWith(removed, 
 
 export const favoritePageSize = 100
 
+// Counts and per-target lookup results are only meaningful after the final page.
+async function collectPages<T>(fetch: (after: string) => Promise<{ items: T[]; next?: string }>): Promise<T[]> {
+  const seen = new Set<string>()
+  const rows: T[] = []
+  let after = ''
+  do {
+    if (seen.has(after)) throw new ApiError('incompatible')
+    seen.add(after)
+    const page = await fetch(after)
+    rows.push(...page.items)
+    after = page.next ?? ''
+  } while (after)
+  return rows
+}
+
 export class FavoritesClient {
   private readonly client: ReturnType<typeof createFavoritesDomain>
 
@@ -56,16 +74,8 @@ export class FavoritesClient {
     )
   }
 
-  async allFolders(signal?: AbortSignal): Promise<Folder[]> {
-    const rows: Folder[] = []
-    let after = ''
-    for (let page = 0; page < 20; page++) {
-      const result = await this.folders(after, signal)
-      rows.push(...result.items)
-      if (!result.next || result.next === after) return rows
-      after = result.next
-    }
-    return rows
+  allFolders(signal?: AbortSignal): Promise<Folder[]> {
+    return collectPages(after => this.folders(after, signal))
   }
 
   async items(query: FavoriteQuery = {}, signal?: AbortSignal) {
@@ -77,27 +87,25 @@ export class FavoritesClient {
     const unique = [...new Set(targets.filter(Boolean))]
     for (let start = 0; start < unique.length; start += favoritePageSize) {
       const ids = unique.slice(start, start + favoritePageSize)
-      let after = ''
-      for (let page = 0; page < 5; page++) {
-        const result = unwrapValidated(
-          await fetchFavoriteItems(this.client, {
-            kind,
-            target_ids: ids,
-            limit: favoritePageSize,
-            after: after || undefined,
-          }, signal),
-          parseItems,
-        )
-        for (const item of result.items) found.set(item.target_id, item)
-        if (!result.next || result.next === after) break
-        after = result.next
-      }
+      const items = await collectPages(async after => unwrapValidated(
+        await fetchFavoriteItems(this.client, { kind, target_ids: ids, limit: favoritePageSize, after: after || undefined }, signal),
+        parseItems,
+      ))
+      for (const item of items) found.set(item.target_id, item)
     }
     return found
   }
 
   async createFolder(body: { name: string }, key: string) {
     return unwrapValidated(await postFavoriteFolder(this.client, body, key), parseFolder, { write: true })
+  }
+
+  async renameFolder(id: string, body: Schemas['Rename'], key: string) {
+    return unwrapValidated(await postFavoriteFolderRename(this.client, id, body, key), parseFolder, { write: true })
+  }
+
+  async deleteFolder(id: string, body: Schemas['Revision'], key: string) {
+    return unwrapValidated(await postFavoriteFolderDelete(this.client, id, body, key), parseRemoved, { write: true })
   }
 
   async add(body: Schemas['Add'], key: string) {

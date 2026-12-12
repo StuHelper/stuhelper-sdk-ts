@@ -46,3 +46,15 @@ export function postFavoriteItemRemove(client: Client<FavoritesPaths>, id: strin
     body,
   })
 }
+
+export function postFavoriteFolderRename(client: Client<FavoritesPaths>, id: string, body: FavoritesComponents['schemas']['Rename'], key: string) {
+  return client.POST('/api/v1/favorites/folders/{id}/rename', {
+    params: { path: { id }, header: { 'Idempotency-Key': key } }, body,
+  })
+}
+
+export function postFavoriteFolderDelete(client: Client<FavoritesPaths>, id: string, body: FavoritesComponents['schemas']['Revision'], key: string) {
+  return client.POST('/api/v1/favorites/folders/{id}/delete', {
+    params: { path: { id }, header: { 'Idempotency-Key': key } }, body,
+  })
+}

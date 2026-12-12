@@ -43,3 +43,7 @@ export function putNotificationPreferences(
 ) {
   return client.PUT('/api/v1/notifications/preferences', { body, signal })
 }
+
+export function deleteNotification(client: Client<NotificationsPaths>, id: string, signal?: AbortSignal) {
+  return client.DELETE('/api/v1/notifications/{id}', { params: { path: { id } }, signal })
+}

@@ -69,3 +69,55 @@ it('keeps notification read state and the server cursor and rejects invalid time
   await expect(new NotificationsClient(response({ ...page, items: [{ ...notice, read_at: true }] })).list())
     .rejects.toMatchObject({ code: 'incompatible' })
 })
+
+const folder = {
+  id: 'main', name: 'Main', is_default: true, revision: 1, item_count: 1,
+  kind_counts: { course: 1, teacher: 0, resource: 0 },
+} satisfies Favorites['schemas']['Folder']
+
+it('loads every folder past twenty pages and never returns a partial total on cursor cycles', async () => {
+  let cycle = false
+  const api = new FavoritesClient(new HttpClient(async req => {
+    const n = Number(new URL(req.url, 'https://example.test').searchParams.get('after'))
+    const next = n === 26 ? (cycle ? '2' : '') : String(n + 1)
+    return { status: 200, headers: {}, json: { items: [{ ...folder, id: String(n) }], next } }
+  }))
+  const all = await api.allFolders()
+  expect(all.map(f => f.id)).toEqual(Array.from({ length: 27 }, (_, index) => String(index)))
+  cycle = true
+  await expect(api.allFolders()).rejects.toMatchObject({ code: 'incompatible' })
+})
+
+it('partitions unique targets and drains each batch including short or empty intermediate pages', async () => {
+  const targets = Array.from({ length: 203 }, (_, i) => 'id-' + i)
+  const batches: number[] = []
+  const api = new FavoritesClient(new HttpClient(async req => {
+    const query = new URL(req.url, 'https://example.test').searchParams
+    const ids = query.get('target_ids')!.split(',')
+    const offset = Number(query.get('after'))
+    if (!offset) batches.push(ids.length)
+    const items = ids.slice(offset, offset + 10).map(id => ({ ...item, id, target_id: id }))
+    const next = offset + 10 < ids.length ? String(offset + 10) : ''
+    return { status: 200, headers: {}, json: { items: offset === 10 ? [] : items, next } }
+  }))
+  const found = await api.lookup('course', [...targets, '', 'id-14', 'id-202'])
+  expect(batches).toEqual([100, 100, 3])
+  expect(found.size).toBe(183)
+  expect(found.has('id-99')).toBe(true)
+  expect(found.has('id-202')).toBe(true)
+  const looping = new FavoritesClient(response({ items: [], next: 'again' }))
+  await expect(looping.lookup('teacher', ['x'])).rejects.toMatchObject({ code: 'incompatible' })
+})
+
+it('validates folder changes, notification deletion and preferences using server receipts', async () => {
+  const prefs = { reply_enabled: true, like_enabled: false }
+  const api = new FavoritesClient(response(folder))
+  await expect(api.renameFolder('main', { name: 'Main', revision: 1 }, 'key')).resolves.toEqual(folder)
+  await expect(new FavoritesClient(response({ id: 'main', removed: true })).deleteFolder('main', { revision: 1 }, 'key'))
+    .resolves.toEqual({ id: 'main', removed: true })
+  await expect(new NotificationsClient(response(unread)).remove('n')).resolves.toEqual(unread)
+  await expect(new NotificationsClient(response(prefs)).preferences()).resolves.toEqual(prefs)
+  await expect(new NotificationsClient(response(prefs)).savePreferences({ reply_enabled: true })).resolves.toEqual(prefs)
+  await expect(new NotificationsClient(response({})).savePreferences({ reply_enabled: true }))
+    .rejects.toMatchObject({ code: 'write_response_unrecognized' })
+})

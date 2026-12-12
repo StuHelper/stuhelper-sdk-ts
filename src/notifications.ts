@@ -3,6 +3,9 @@ import { parseWith, rfc3339Schema } from './validators.js'
 import type { components } from './generated/notifications.gen.js'
 import {
   createNotificationsDomain,
+  deleteNotification,
+  fetchNotificationPreferences,
+  putNotificationPreferences,
   fetchNotificationsList,
   fetchNotificationsUnreadSummary,
   postNotificationRead,
@@ -15,6 +18,12 @@ type Schemas = components['schemas']
 export type NotificationBox = Schemas['Box']
 export type NotificationItem = Schemas['Notification']
 export type UnreadSummary = Schemas['Unread']
+
+export type NotificationPreferences = Schemas['Preferences']
+export type NotificationPreferencesUpdate = Schemas['PreferencesUpdate']
+
+const preferences = v.object({ reply_enabled: v.boolean(), like_enabled: v.boolean() })
+const parsePreferences = (value: unknown): NotificationPreferences => parseWith(preferences, value, 'incompatible')
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0))
 const unread = v.object({
@@ -64,5 +73,17 @@ export class NotificationsClient {
 
   async readAll(box?: NotificationBox, signal?: AbortSignal) {
     return unwrapValidated(await postNotificationsReadAll(this.client, box, signal), parseUnread, { write: true })
+  }
+
+  async remove(id: string, signal?: AbortSignal) {
+    return unwrapValidated(await deleteNotification(this.client, id, signal), parseUnread, { write: true })
+  }
+
+  async preferences(signal?: AbortSignal) {
+    return unwrapValidated(await fetchNotificationPreferences(this.client, signal), parsePreferences)
+  }
+
+  async savePreferences(body: NotificationPreferencesUpdate, signal?: AbortSignal) {
+    return unwrapValidated(await putNotificationPreferences(this.client, body, signal), parsePreferences, { write: true })
   }
 }
