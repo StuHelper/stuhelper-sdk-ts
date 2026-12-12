@@ -145,3 +145,11 @@ it('continues academic pagination past ten pages and detects cursor cycles', asy
   await expect(cyclic.mySchedule('term')).rejects.toMatchObject({ code: 'incompatible' })
   expect(n).toBe(3)
 })
+
+it('recognizes reserved closed-account labels without classifying ordinary names', async () => {
+  const { closedAccountNumber } = await import('./validators.js')
+  expect(closedAccountNumber('已注销用户#000123456789')).toBe('000123456789')
+  expect(closedAccountNumber('已注销用户')).toBe('')
+  expect(closedAccountNumber('Other#001')).toBeUndefined()
+  expect(closedAccountNumber('已注销用户#')).toBeUndefined()
+})

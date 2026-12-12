@@ -135,3 +135,9 @@ export function safeParseWith<TSchema extends v.BaseSchema<unknown, unknown, v.B
 ) {
   return v.safeParse(schema, value)
 }
+
+/** The former public URL has no number. Retained signed content has a display-only label. */
+export function closedAccountNumber(value: string | undefined): string | undefined {
+  if (value === '已注销用户') return ''
+  return value?.match(/^已注销用户#([0-9]+)$/)?.[1]
+}

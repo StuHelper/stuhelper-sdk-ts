@@ -56,6 +56,7 @@ export interface ResourceVersion {
 }
 
 export interface ResourceItem {
+  closed_uploader?: string
   id: string
   revision?: number
   state?: string
